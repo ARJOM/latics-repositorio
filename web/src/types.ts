@@ -7,6 +7,8 @@ export interface Area {
   texto: string
   icone: string
   imagemUrl?: string
+  /** Página do site aberta ao clicar no card da Home (ex.: /extensao). */
+  link?: string
 }
 
 export interface Tecnologia {
@@ -60,6 +62,10 @@ export interface AcaoExtensao {
   titulo: string
   local: string
   data: Date
+  /** Markdown exibido na página da ação. */
+  descricao?: string
+  imagemUrl?: string
+  galeria?: string[]
 }
 
 export interface ConfigSite {
@@ -79,8 +85,11 @@ export interface ConfigContato {
 }
 
 export interface ConfigExtensao {
+  /** Texto abaixo do título da página Extensão. */
+  subtitulo: string
   programa: string
   descricao: string
   imagemUrl: string
+  galeria: string[]
   indicadores: { valor: string; rotulo: string }[]
 }

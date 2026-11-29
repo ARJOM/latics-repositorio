@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ArrowLeft } from 'lucide-vue-next'
 import CampoFormulario from '@/components/admin/CampoFormulario.vue'
-import { secoes } from '@/admin/secoes'
+import { secoes, valorVazio } from '@/admin/secoes'
 import { atualizar, criar, listarTodos, obter } from '@/services/admin'
 import { mensagemErro } from '@/utils/erros'
 
@@ -29,11 +29,11 @@ watch(
       if (id.value) {
         const r = await obter(secao.value.colecao, id.value)
         if (!r) naoEncontrado.value = true
-        else dados.value = Object.fromEntries(secao.value.campos.map((c) => [c.nome, r[c.nome] ?? null]))
+        else dados.value = Object.fromEntries(secao.value.campos.map((c) => [c.nome, r[c.nome] ?? valorVazio(c)]))
       } else {
         // Valores iniciais: primeira opção dos selects obrigatórios.
         dados.value = Object.fromEntries(
-          secao.value.campos.map((c) => [c.nome, c.tipo === 'select' && c.obrigatorio ? c.opcoes![0] : null]),
+          secao.value.campos.map((c) => [c.nome, c.tipo === 'select' && c.obrigatorio ? c.opcoes![0] : valorVazio(c)]),
         )
       }
     } catch (e) {

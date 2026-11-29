@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { Timestamp } from 'firebase-admin/firestore'
 import { db } from './admin'
+import { textoPlano } from '../src/utils/format'
 import { absoluta, encurtar, IMAGEM_PADRAO, paginas, primeiraImagem, SITE_URL, type Seo } from '../src/seo'
 
 const dist = join(import.meta.dirname, '..', 'dist')
@@ -77,6 +78,20 @@ async function main() {
     sitemap.push({ caminho: `/tecnologias/${d.id}`, modificado: (t.updatedAt as Timestamp | undefined)?.toDate() })
   }
 
+  const acoes = await db.collection('acoesExtensao').where('active', '==', true).get()
+  for (const d of acoes.docs) {
+    if (!idValido(d.id)) continue
+    const a = d.data()
+    const data = (a.data as Timestamp).toDate()
+    const descricao = textoPlano(a.descricao) || `Ação de extensão do LATICS em ${a.local}, ${mesAno(data)}.`
+    gravar(
+      `/extensao/${d.id}`,
+      { titulo: `${a.titulo} — LATICS`, descricao, imagem: a.imagemUrl || a.galeria?.[0], tipo: 'article' },
+      bloco(a.titulo, `${a.local} · ${mesAno(data)}`, descricao),
+    )
+    sitemap.push({ caminho: `/extensao/${d.id}`, modificado: (a.updatedAt as Timestamp | undefined)?.toDate() ?? data })
+  }
+
   writeFileSync(
     join(dist, 'sitemap.xml'),
     '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
@@ -90,7 +105,7 @@ async function main() {
   )
   writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nDisallow: /admin\n\nSitemap: ${SITE_URL}/sitemap.xml\n`)
 
-  console.log(`${sitemap.length} páginas no sitemap (${textos.size} textos, ${tecnologias.size} tecnologias)`)
+  console.log(`${sitemap.length} páginas no sitemap (${textos.size} textos, ${tecnologias.size} tecnologias, ${acoes.size} ações de extensão)`)
 }
 
 main().catch((e) => {

@@ -33,7 +33,7 @@ export const paginas: Record<string, Seo> = {
   },
   '/extensao': {
     titulo: 'Extensão — LATICS',
-    descricao: 'Ações de extensão do LATICS junto à comunidade.',
+    descricao: 'Promovendo a integração entre universidade e sociedade por meio de educação, saúde e cuidado: programa e ações de extensão do LATICS.',
   },
   '/artigos': {
     titulo: 'Artigos Acadêmicos — LATICS',

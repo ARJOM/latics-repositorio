@@ -75,20 +75,25 @@ const t = useScroller()
       <CarouselArrows @prev="a.prev" @next="a.next" />
     </div>
     <div :ref="(el) => (a.el.value = el as HTMLElement)" class="no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4">
-      <article
+      <component
+        :is="area.link ? RouterLink : 'article'"
         v-for="area in areas"
         :key="area.id"
-        class="group flex w-[85%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-soft transition hover:-translate-y-1 hover:shadow-lift sm:w-[420px]"
+        :to="area.link || undefined"
+        :class="[
+          'group flex w-[85%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-soft transition sm:w-[420px]',
+          area.link && 'hover:-translate-y-1 hover:shadow-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
+        ]"
       >
         <div class="relative h-56 overflow-hidden bg-brand">
-          <ImagemProporcional v-if="area.imagemUrl" :src="area.imagemUrl" :proporcao="proporcaoImagem('areas')" class="h-full transition duration-500 group-hover:scale-105" />
+          <ImagemProporcional v-if="area.imagemUrl" :src="area.imagemUrl" :proporcao="proporcaoImagem('areas')" :class="['h-full transition duration-500', area.link && 'group-hover:scale-105']" />
           <component v-else :is="icones[area.icone] ?? FlaskConical" class="absolute inset-0 m-auto text-primary-foreground/90" :size="64" :stroke-width="1.4" />
         </div>
         <div class="p-6">
           <h3 class="mb-2 text-xl font-bold">{{ area.titulo }}</h3>
           <p class="text-sm leading-relaxed text-muted-foreground">{{ area.texto }}</p>
         </div>
-      </article>
+      </component>
     </div>
   </section>
 

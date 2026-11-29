@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ImagePlus, Loader2, Plus, Trash2 } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, ImagePlus, Loader2, Plus, Trash2 } from 'lucide-vue-next'
 import type { Campo } from '@/admin/secoes'
 import { enviarImagem, TAMANHO_MAX_IMAGEM } from '@/services/admin'
 import { mensagemErro } from '@/utils/erros'
 import RecorteImagem from './RecorteImagem.vue'
+import { reduzirImagem } from '@/utils/imagem'
 
 const props = defineProps<{ campo: Campo; pasta: string }>()
 const model = defineModel<unknown>()
@@ -58,12 +59,18 @@ function recortou(arquivo: File) {
   paraRecortar.value = null
   enviar(arquivo)
 }
-async function enviar(arquivo: File) {
-  if (!arquivo.type.startsWith('image/')) return (erroUpload.value = 'Escolha um arquivo de imagem (JPG, PNG ou WebP).')
+/** Mensagem de erro se o arquivo não puder ser enviado (mesmas condições do storage.rules). */
+function problemaImagem(arquivo: File) {
+  if (!arquivo.type.startsWith('image/')) return `"${arquivo.name}" não é uma imagem (use JPG, PNG ou WebP).`
   if (arquivo.size > TAMANHO_MAX_IMAGEM) {
     const mb = (arquivo.size / 1024 / 1024).toFixed(1).replace('.', ',')
-    return (erroUpload.value = `A imagem tem ${mb} MB; o máximo é ${TAMANHO_MAX_IMAGEM / 1024 / 1024} MB.`)
+    return `"${arquivo.name}" tem ${mb} MB; o máximo é ${TAMANHO_MAX_IMAGEM / 1024 / 1024} MB.`
   }
+  return ''
+}
+async function enviar(arquivo: File) {
+  const problema = problemaImagem(arquivo)
+  if (problema) return (erroUpload.value = problema)
   enviando.value = true
   try {
     model.value = await enviarImagem(arquivo, props.pasta)
@@ -73,6 +80,44 @@ async function enviar(arquivo: File) {
     enviando.value = false
   }
 }
+
+// Galeria: lista de URLs. As fotos são reduzidas (sem recorte) e enviadas uma a uma.
+const galeria = computed(() => (Array.isArray(model.value) ? (model.value as string[]) : []))
+const maxFotos = computed(() => props.campo.maxItens ?? 20)
+const faltamEnviar = ref(0)
+async function adicionarFotos(e: Event) {
+  const input = e.target as HTMLInputElement
+  let arquivos = [...(input.files ?? [])]
+  input.value = ''
+  if (!arquivos.length) return
+  const erros: string[] = []
+  const livres = maxFotos.value - galeria.value.length
+  if (arquivos.length > livres) {
+    erros.push(`A galeria aceita até ${maxFotos.value} fotos; ${arquivos.length - livres} não foram adicionadas.`)
+    arquivos = arquivos.slice(0, Math.max(0, livres))
+  }
+  erroUpload.value = ''
+  faltamEnviar.value = arquivos.length
+  for (const original of arquivos) {
+    try {
+      const arquivo = original.type.startsWith('image/') ? await reduzirImagem(original, props.campo.larguraMax) : original
+      const problema = problemaImagem(arquivo)
+      if (problema) erros.push(problema)
+      else model.value = [...galeria.value, await enviarImagem(arquivo, props.pasta)]
+    } catch (err) {
+      erros.push(`"${original.name}": ${mensagemErro(err)}`)
+    } finally {
+      faltamEnviar.value--
+    }
+  }
+  erroUpload.value = erros.join(' ')
+}
+function moverFoto(i: number, d: -1 | 1) {
+  const lista = [...galeria.value]
+  ;[lista[i], lista[i + d]] = [lista[i + d]!, lista[i]!]
+  model.value = lista
+}
+const removerFoto = (i: number) => (model.value = galeria.value.filter((_, j) => j !== i))
 
 // Indicadores
 type Indicador = { valor: string; rotulo: string }
@@ -125,6 +170,39 @@ const alterarIndicadores = (lista: Indicador[]) => (model.value = lista)
         @confirmar="recortou"
         @cancelar="paraRecortar = null"
       />
+    </div>
+
+    <div v-else-if="campo.tipo === 'galeria'" class="space-y-3">
+      <ul v-if="galeria.length" class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+        <li v-for="(url, i) in galeria" :key="url" class="overflow-hidden rounded-xl border border-border bg-muted">
+          <img :src="url" :alt="`Foto ${i + 1}`" class="aspect-[4/3] w-full object-cover" loading="lazy" />
+          <div class="flex items-center justify-between gap-1 px-1.5 py-1">
+            <span class="px-1 text-xs text-muted-foreground">{{ i + 1 }}</span>
+            <div class="flex">
+              <button type="button" class="rounded-lg p-1.5 text-muted-foreground hover:text-primary disabled:opacity-30" :disabled="i === 0" :aria-label="`Mover foto ${i + 1} para antes`" @click="moverFoto(i, -1)">
+                <ArrowLeft :size="16" />
+              </button>
+              <button type="button" class="rounded-lg p-1.5 text-muted-foreground hover:text-primary disabled:opacity-30" :disabled="i === galeria.length - 1" :aria-label="`Mover foto ${i + 1} para depois`" @click="moverFoto(i, 1)">
+                <ArrowRight :size="16" />
+              </button>
+              <button type="button" class="rounded-lg p-1.5 text-muted-foreground hover:text-destructive" :aria-label="`Remover foto ${i + 1}`" @click="removerFoto(i)">
+                <Trash2 :size="16" />
+              </button>
+            </div>
+          </div>
+        </li>
+      </ul>
+      <label
+        v-if="galeria.length < maxFotos || faltamEnviar"
+        class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium transition focus-within:ring-2 focus-within:ring-ring/30 hover:border-primary hover:text-primary"
+      >
+        <Loader2 v-if="faltamEnviar" :size="16" class="animate-spin" />
+        <ImagePlus v-else :size="16" />
+        {{ faltamEnviar ? `Enviando… (${faltamEnviar} restante${faltamEnviar > 1 ? 's' : ''})` : 'Adicionar fotos' }}
+        <input :id type="file" accept="image/*" multiple class="sr-only" :disabled="!!faltamEnviar" @change="adicionarFotos" />
+      </label>
+      <p v-if="erroUpload" class="text-sm text-destructive" role="alert">{{ erroUpload }}</p>
+      <p class="text-xs text-muted-foreground">{{ galeria.length }} de {{ maxFotos }} fotos. Remover uma foto só vale depois de salvar.</p>
     </div>
 
     <div v-else-if="campo.tipo === 'indicadores'" class="space-y-2">

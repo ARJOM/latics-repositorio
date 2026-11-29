@@ -1,7 +1,7 @@
 // Descrição de cada coleção editável no painel. ResourceTable e ResourceForm montam as telas a partir daqui.
 import type { NomeColecao } from '@/services/conteudo'
 
-export type TipoCampo = 'texto' | 'textarea' | 'markdown' | 'url' | 'numero' | 'data' | 'select' | 'imagem' | 'indicadores'
+export type TipoCampo = 'texto' | 'textarea' | 'markdown' | 'url' | 'numero' | 'data' | 'select' | 'imagem' | 'galeria' | 'indicadores'
 
 export interface Campo {
   nome: string
@@ -14,6 +14,8 @@ export interface Campo {
   proporcao?: number
   /** Imagens: largura máxima do arquivo enviado (padrão 1600 px). */
   larguraMax?: number
+  /** Galeria: quantidade máxima de fotos (padrão 20). */
+  maxItens?: number
 }
 
 export interface Secao {
@@ -31,6 +33,9 @@ export interface Secao {
   paginada?: boolean
 }
 
+/** Páginas públicas que um card pode abrir. */
+export const paginasSite = ['/extensao', '/tecnologias', '/textos-autorais', '/videos', '/artigos']
+
 export const icones = ['FlaskConical', 'Cpu', 'HeartHandshake', 'GraduationCap', 'BookOpen', 'Users', 'Stethoscope', 'Microscope', 'Lightbulb', 'Globe']
 
 export const secoes: Record<string, Secao> = {
@@ -46,6 +51,7 @@ export const secoes: Record<string, Secao> = {
       { nome: 'texto', rotulo: 'Texto', tipo: 'textarea', obrigatorio: true },
       { nome: 'icone', rotulo: 'Ícone', tipo: 'select', opcoes: icones, ajuda: 'Usado quando não há imagem.' },
       { nome: 'imagemUrl', rotulo: 'Imagem', tipo: 'imagem', proporcao: 16 / 9 },
+      { nome: 'link', rotulo: 'Página de destino', tipo: 'select', opcoes: paginasSite, ajuda: 'O card da Home leva a esta página. Com "—", o card não é clicável.' },
     ],
   },
   tecnologias: {
@@ -119,6 +125,9 @@ export const secoes: Record<string, Secao> = {
       { nome: 'titulo', rotulo: 'Título', tipo: 'texto', obrigatorio: true },
       { nome: 'local', rotulo: 'Local', tipo: 'texto', obrigatorio: true },
       { nome: 'data', rotulo: 'Data', tipo: 'data', obrigatorio: true },
+      { nome: 'imagemUrl', rotulo: 'Imagem de capa', tipo: 'imagem', proporcao: 3 / 2, ajuda: 'Aparece na lista de ações e no topo da página da ação.' },
+      { nome: 'descricao', rotulo: 'Descrição', tipo: 'markdown', ajuda: 'Texto da página da ação. Aceita Markdown: **negrito**, *itálico*, ## títulos, listas e [links](https://…).' },
+      { nome: 'galeria', rotulo: 'Galeria de fotos', tipo: 'galeria', ajuda: 'Fotos exibidas na página da ação. Use as setas para mudar a ordem.' },
     ],
   },
   artigos: {
@@ -173,11 +182,13 @@ export const configs: Record<string, SecaoConfig> = {
   extensao: {
     doc: 'extensao',
     titulo: 'Programa de extensão',
-    descricao: 'Descrição e indicadores da página Extensão. As ações ficam em "Ações de extensão".',
+    descricao: 'Textos, fotos e indicadores da página Extensão. As ações ficam em "Ações de extensão".',
     campos: [
-      { nome: 'programa', rotulo: 'Nome do programa', tipo: 'texto', obrigatorio: true },
-      { nome: 'descricao', rotulo: 'Descrição', tipo: 'textarea', obrigatorio: true },
-      { nome: 'imagemUrl', rotulo: 'Imagem', tipo: 'imagem', proporcao: 3 / 2 },
+      { nome: 'subtitulo', rotulo: 'Subtítulo da página', tipo: 'textarea', ajuda: 'Texto abaixo de "A universidade junto à comunidade".' },
+      { nome: 'programa', rotulo: 'Nome do programa', tipo: 'texto', ajuda: 'Aparece em "Sobre o programa".' },
+      { nome: 'descricao', rotulo: 'Descrição', tipo: 'textarea', obrigatorio: true, ajuda: 'Texto de "Sobre o programa". Deixe uma linha em branco entre parágrafos.' },
+      { nome: 'imagemUrl', rotulo: 'Imagem principal', tipo: 'imagem', proporcao: 3 / 2 },
+      { nome: 'galeria', rotulo: 'Galeria de fotos', tipo: 'galeria', ajuda: 'Fotos exibidas abaixo de "Sobre o programa". Use as setas para mudar a ordem.' },
       { nome: 'indicadores', rotulo: 'Indicadores', tipo: 'indicadores', ajuda: 'Números de destaque, como "+40 ações".' },
     ],
   },
@@ -188,3 +199,6 @@ export function proporcaoImagem(nome: string, campo = 'imagemUrl') {
   const campos = (secoes[nome] ?? configs[nome])?.campos ?? []
   return campos.find((c) => c.nome === campo)?.proporcao ?? 16 / 9
 }
+
+/** Valor de um campo ainda não preenchido: listas começam vazias, o resto como null (gravado como ''). */
+export const valorVazio = (campo: Campo) => (campo.tipo === 'galeria' || campo.tipo === 'indicadores' ? [] : null)
