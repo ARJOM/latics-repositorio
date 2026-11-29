@@ -20,8 +20,9 @@ export const paginas: Record<string, Seo> = {
       'Laboratório de Tecnologias de Informação e Comunicação em Saúde (UFCG/UFFS): pesquisa, tecnologias, extensão e educação em saúde.',
   },
   '/textos-autorais': {
-    titulo: 'Textos Autorais — LATICS',
-    descricao: 'Textos de educação em saúde, ensaios, relatos de experiência e textos de opinião escritos pela equipe do LATICS.',
+    titulo: 'Textos Autorais: manuscritos críticos e reflexivos — LATICS',
+    descricao:
+      'Manuscritos críticos e reflexivos da equipe do LATICS: textos de educação em saúde, ensaios, relatos de experiência e textos de opinião.',
   },
   '/tecnologias': {
     titulo: 'Tecnologias — LATICS',

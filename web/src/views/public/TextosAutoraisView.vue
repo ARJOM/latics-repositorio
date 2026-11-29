@@ -53,7 +53,7 @@ carregar()
 <template>
   <PageHeader
     eyebrow="Textos autorais"
-    title="Reflexões da nossa equipe"
+    title="Manuscritos críticos e reflexivos"
     description="Textos de educação em saúde, ensaios, relatos de experiência e textos de opinião escritos pela equipe do LATICS."
   />
 
