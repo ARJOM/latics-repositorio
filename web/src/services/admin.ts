@@ -18,13 +18,14 @@ import {
   type QueryConstraint,
   type QueryDocumentSnapshot,
 } from 'firebase/firestore/lite'
-import { getDownloadURL, getStorage, ref as storageRef, uploadBytes } from 'firebase/storage'
-import { app, db } from '@/firebase'
+import { connectStorageEmulator, getDownloadURL, getStorage, ref as storageRef, uploadBytes } from 'firebase/storage'
+import { app, db, usarEmuladores } from '@/firebase'
 import type { NomeColecao } from './conteudo'
 import { palavrasBusca } from '@/utils/busca'
 import type { Perfil } from '@/stores/session'
 
 const storage = getStorage(app)
+if (usarEmuladores) connectStorageEmulator(storage, '127.0.0.1', 9199)
 
 export type Registro = Record<string, unknown> & { id: string; active: boolean; ordem?: number }
 

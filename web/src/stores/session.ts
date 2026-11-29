@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import {
+  connectAuthEmulator,
   createUserWithEmailAndPassword,
   getAuth,
   onAuthStateChanged,
@@ -10,12 +11,16 @@ import {
   updateProfile,
   type User,
 } from 'firebase/auth'
-import { doc, getFirestore, onSnapshot, serverTimestamp, setDoc, type Unsubscribe } from 'firebase/firestore'
-import { app } from '@/firebase'
+import { connectFirestoreEmulator, doc, getFirestore, onSnapshot, serverTimestamp, setDoc, type Unsubscribe } from 'firebase/firestore'
+import { app, usarEmuladores } from '@/firebase'
 
 const auth = getAuth(app)
 // Firestore completo só aqui, pelo onSnapshot do perfil (o restante do site usa o Lite, em @/firebase).
 const db = getFirestore(app)
+if (usarEmuladores) {
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
+  connectFirestoreEmulator(db, '127.0.0.1', 8080)
+}
 
 export type Papel = 'admin' | 'editor' | 'pendente'
 
