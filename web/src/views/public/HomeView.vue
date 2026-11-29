@@ -2,6 +2,7 @@
 import { RouterLink } from 'vue-router'
 import {
   ArrowRight,
+  ExternalLink,
   BookOpen,
   Cpu,
   FlaskConical,
@@ -16,6 +17,7 @@ import {
 import type { Component } from 'vue'
 import hero from '@/assets/hero.jpg'
 import about from '@/assets/about.jpg'
+import IconOrcid from '@/components/icons/IconOrcid.vue'
 import CarouselArrows from '@/components/site/CarouselArrows.vue'
 import ImagemProporcional from '@/components/site/ImagemProporcional.vue'
 import { useScroller } from '@/composables/useScroller'
@@ -40,7 +42,9 @@ const t = useScroller()
 
 <template>
   <section class="relative overflow-hidden">
-    <img :src="hero" alt="" width="1600" height="800" class="absolute inset-0 h-full w-full object-cover object-right" />
+    <img :src="site.heroImagemUrl || hero" alt="" width="1600" height="800" class="absolute inset-0 h-full w-full object-cover object-right" />
+    <!-- A imagem padrão já tem o lado esquerdo claro; uma foto enviada ganha um degradê para o texto continuar legível. -->
+    <div v-if="site.heroImagemUrl" class="absolute inset-0 bg-linear-to-r from-background via-background/85 to-background/10" />
     <div class="relative mx-auto max-w-6xl px-4 py-24 md:py-36">
       <span class="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1 text-xs font-semibold text-primary backdrop-blur">
         <span class="h-1.5 w-1.5 rounded-full bg-accent" /> {{ site.heroSelo }}
@@ -66,7 +70,7 @@ const t = useScroller()
       <h2 class="text-3xl font-extrabold md:text-4xl">{{ site.quemSomosTitulo }}</h2>
       <p class="mt-6 text-lg leading-relaxed text-muted-foreground">{{ site.quemSomosTexto }}</p>
     </div>
-    <img :src="about" alt="Ilustração de profissionais de saúde usando tecnologia" width="1024" height="1024" loading="lazy" class="w-full rounded-3xl" />
+    <img :src="site.quemSomosImagemUrl || about" :alt="site.quemSomosImagemUrl ? '' : 'Ilustração de profissionais de saúde usando tecnologia'" width="1024" height="1024" loading="lazy" class="w-full rounded-3xl" />
   </section>
 
   <section class="mx-auto max-w-6xl px-4 py-16">
@@ -124,17 +128,49 @@ const t = useScroller()
   <section class="mx-auto max-w-6xl px-4 py-16">
     <h2 class="mb-10 text-3xl font-extrabold md:text-4xl">Equipe do LATICS</h2>
     <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <!--
+        Com Lattes, o link do nome cobre o cartão inteiro (::after); o botão do ORCID fica acima dele (z-10),
+        então os dois são links independentes: nada de link dentro de link, nem clique propagando.
+      -->
       <li
         v-for="m in equipe"
         :key="m.id"
-        class="rounded-2xl border border-border bg-card p-6 text-center shadow-soft transition hover:-translate-y-1"
+        :class="[
+          'relative rounded-2xl border border-border bg-card p-6 text-center shadow-soft transition',
+          m.lattesUrl && 'hover:-translate-y-1 hover:shadow-lift has-[.link-lattes:focus-visible]:outline-2 has-[.link-lattes:focus-visible]:outline-offset-2 has-[.link-lattes:focus-visible]:outline-primary',
+        ]"
       >
         <img v-if="m.fotoUrl" :src="m.fotoUrl" alt="" width="96" height="96" loading="lazy" class="mx-auto mb-4 h-24 w-24 rounded-full object-cover" />
         <div v-else class="mx-auto mb-4 grid h-24 w-24 place-items-center rounded-full bg-brand text-2xl font-bold text-primary-foreground">
           {{ iniciais(m.nome) }}
         </div>
-        <h3 class="font-bold">{{ m.nome }}</h3>
+        <h3 class="font-bold">
+          <a
+            v-if="m.lattesUrl"
+            :href="m.lattesUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            :aria-label="`Currículo Lattes de ${m.nome} (abre em nova aba)`"
+            class="link-lattes outline-none after:absolute after:inset-0 after:rounded-2xl hover:text-primary"
+          >
+            {{ m.nome }}
+          </a>
+          <template v-else>{{ m.nome }}</template>
+        </h3>
         <p class="mt-1 text-sm text-muted-foreground">{{ m.papel }}</p>
+        <div v-if="m.lattesUrl || m.orcidUrl" class="mt-4 flex items-center justify-center gap-3 text-xs font-medium text-muted-foreground">
+          <span v-if="m.lattesUrl" class="inline-flex items-center gap-1" aria-hidden="true">Lattes <ExternalLink :size="12" /></span>
+          <a
+            v-if="m.orcidUrl"
+            :href="m.orcidUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            :aria-label="`ORCID de ${m.nome} (abre em nova aba)`"
+            class="relative z-10 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <IconOrcid :size="14" /> ORCID
+          </a>
+        </div>
       </li>
     </ul>
   </section>

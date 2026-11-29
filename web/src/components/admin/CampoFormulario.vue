@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { ArrowLeft, ArrowRight, ImagePlus, Loader2, Plus, Trash2 } from 'lucide-vue-next'
 import type { Campo } from '@/admin/secoes'
 import { enviarImagem, TAMANHO_MAX_IMAGEM } from '@/services/admin'
@@ -32,6 +32,37 @@ const texto = computed({
   get: () => (model.value ?? '') as string,
   set: (v: string) => (model.value = v),
 })
+
+// Links: com `dominios`, só aceita endereços desses sites (mensagem própria em vez da genérica do navegador).
+const inputUrl = ref<HTMLInputElement | null>(null)
+const erroUrl = ref('')
+function validarUrl() {
+  const dominios = props.campo.dominios
+  const valor = texto.value.trim()
+  let msg = ''
+  if (valor && dominios?.length) {
+    let host = ''
+    try {
+      host = new URL(valor).hostname.toLowerCase()
+    } catch {
+      /* endereço incompleto: o próprio type="url" avisa */
+    }
+    if (host && !dominios.some((d) => host === d || host.endsWith('.' + d))) msg = `Use um link de ${dominios.join(' ou ')}.`
+  }
+  erroUrl.value = msg
+  inputUrl.value?.setCustomValidity(msg)
+}
+/** Ao sair do campo: número do ORCID vira link; endereço sem protocolo ganha https://. */
+function completarUrl() {
+  const valor = texto.value.trim()
+  if (props.campo.dominios?.includes('orcid.org') && /^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/i.test(valor)) {
+    texto.value = `https://orcid.org/${valor.toUpperCase()}`
+  } else if (valor && !/^https?:\/\//i.test(valor) && /^[\w-]+(\.[\w-]+)+(\/|$)/.test(valor)) {
+    texto.value = `https://${valor}`
+  }
+  validarUrl()
+}
+watch(texto, validarUrl, { flush: 'post' })
 
 const numero = computed({
   get: () => (model.value ?? '') as number | '',
@@ -132,7 +163,21 @@ const alterarIndicadores = (lista: Indicador[]) => (model.value = lista)
     </label>
 
     <input v-if="campo.tipo === 'texto'" :id v-model="texto" :required="campo.obrigatorio" :class="base" />
-    <input v-else-if="campo.tipo === 'url'" :id v-model="texto" type="url" placeholder="https://" :required="campo.obrigatorio" :class="base" />
+    <template v-else-if="campo.tipo === 'url'">
+      <input
+        :id
+        ref="inputUrl"
+        v-model="texto"
+        type="url"
+        :placeholder="campo.placeholder ?? 'https://'"
+        :required="campo.obrigatorio"
+        :aria-invalid="!!erroUrl"
+        :aria-describedby="erroUrl ? `${id}-erro` : undefined"
+        :class="base"
+        @change="completarUrl"
+      />
+      <p v-if="erroUrl" :id="`${id}-erro`" class="mt-1.5 text-sm text-destructive">{{ erroUrl }}</p>
+    </template>
     <input v-else-if="campo.tipo === 'numero'" :id v-model="numero" type="number" :required="campo.obrigatorio" :class="base" />
     <input v-else-if="campo.tipo === 'data'" :id v-model="dataTexto" type="date" :required="campo.obrigatorio" :class="base" />
     <textarea v-else-if="campo.tipo === 'textarea'" :id v-model="texto" rows="4" :required="campo.obrigatorio" :class="base" />

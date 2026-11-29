@@ -26,6 +26,9 @@ export interface Membro {
   nome: string
   papel: string
   fotoUrl?: string
+  /** Currículo Lattes: o cartão inteiro abre este link. */
+  lattesUrl?: string
+  orcidUrl?: string
 }
 
 export interface Texto {
@@ -74,6 +77,9 @@ export interface ConfigSite {
   heroSubtitulo: string
   quemSomosTitulo: string
   quemSomosTexto: string
+  /** Imagens opcionais; vazias, a Home usa as imagens fixas do código. */
+  heroImagemUrl: string
+  quemSomosImagemUrl: string
 }
 
 export interface ConfigContato {

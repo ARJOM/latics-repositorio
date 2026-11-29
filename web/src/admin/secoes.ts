@@ -16,6 +16,10 @@ export interface Campo {
   larguraMax?: number
   /** Galeria: quantidade máxima de fotos (padrão 20). */
   maxItens?: number
+  /** Links: domínios aceitos (o endereço precisa ser de um deles ou de um subdomínio). */
+  dominios?: string[]
+  /** Texto de exemplo dentro do campo. */
+  placeholder?: string
 }
 
 export interface Secao {
@@ -81,6 +85,22 @@ export const secoes: Record<string, Secao> = {
       { nome: 'nome', rotulo: 'Nome', tipo: 'texto', obrigatorio: true },
       { nome: 'papel', rotulo: 'Papel no grupo', tipo: 'textarea', obrigatorio: true },
       { nome: 'fotoUrl', rotulo: 'Foto', tipo: 'imagem', ajuda: 'Sem foto, o site mostra as iniciais.', proporcao: 1, larguraMax: 400 },
+      {
+        nome: 'lattesUrl',
+        rotulo: 'Currículo Lattes',
+        tipo: 'url',
+        dominios: ['lattes.cnpq.br', 'buscatextual.cnpq.br'],
+        placeholder: 'http://lattes.cnpq.br/0000000000000000',
+        ajuda: 'Opcional. No site, clicar no cartão do membro abre este link.',
+      },
+      {
+        nome: 'orcidUrl',
+        rotulo: 'ORCID',
+        tipo: 'url',
+        dominios: ['orcid.org'],
+        placeholder: 'https://orcid.org/0000-0000-0000-0000',
+        ajuda: 'Opcional. Aparece como um botão "iD" no cartão. Pode colar só o número (0000-0000-0000-0000).',
+      },
     ],
   },
   textos: {
@@ -158,13 +178,22 @@ export const configs: Record<string, SecaoConfig> = {
   home: {
     doc: 'site',
     titulo: 'Conteúdo da Home',
-    descricao: 'Textos do topo e da seção "Quem somos".',
+    descricao: 'Textos e imagens do topo e da seção "Quem somos".',
     campos: [
       { nome: 'heroSelo', rotulo: 'Selo acima do título', tipo: 'texto' },
       { nome: 'heroTitulo', rotulo: 'Título (antes de "LATICS")', tipo: 'texto', obrigatorio: true },
       { nome: 'heroSubtitulo', rotulo: 'Subtítulo', tipo: 'textarea' },
       { nome: 'quemSomosTitulo', rotulo: 'Título de "Quem somos"', tipo: 'texto', obrigatorio: true },
       { nome: 'quemSomosTexto', rotulo: 'Texto de "Quem somos"', tipo: 'textarea', obrigatorio: true },
+      {
+        nome: 'heroImagemUrl',
+        rotulo: 'Imagem de fundo do topo',
+        tipo: 'imagem',
+        proporcao: 2,
+        larguraMax: 1920,
+        ajuda: 'Opcional. Vazia, o site usa a imagem atual. O texto fica sobre o lado esquerdo: prefira fotos claras desse lado.',
+      },
+      { nome: 'quemSomosImagemUrl', rotulo: 'Imagem de "Quem somos"', tipo: 'imagem', proporcao: 1, larguraMax: 1024, ajuda: 'Opcional. Vazia, o site usa a ilustração atual.' },
     ],
   },
   contato: {
