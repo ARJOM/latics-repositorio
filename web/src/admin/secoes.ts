@@ -37,6 +37,8 @@ export interface Secao {
   paginada?: boolean
 }
 
+export const categoriasArtigo = ['Artigo original', 'Revisão', 'Relato de experiência', 'Resumo em evento', 'Capítulo de livro']
+
 /** Páginas públicas que um card pode abrir. */
 export const paginasSite = ['/extensao', '/tecnologias', '/textos-autorais', '/videos', '/artigos']
 
@@ -162,7 +164,9 @@ export const secoes: Record<string, Secao> = {
       { nome: 'autores', rotulo: 'Autores', tipo: 'texto', obrigatorio: true },
       { nome: 'periodico', rotulo: 'Periódico', tipo: 'texto', obrigatorio: true },
       { nome: 'ano', rotulo: 'Ano', tipo: 'numero', obrigatorio: true },
-      { nome: 'link', rotulo: 'Link (DOI ou PDF)', tipo: 'url' },
+      { nome: 'categoria', rotulo: 'Tipo', tipo: 'select', opcoes: categoriasArtigo, ajuda: 'Opcional. Aparece como etiqueta no cartão.' },
+      { nome: 'resumo', rotulo: 'Resumo', tipo: 'textarea', ajuda: 'Opcional. O cartão mostra o começo; a página do artigo mostra tudo.' },
+      { nome: 'link', rotulo: 'Link (DOI ou PDF)', tipo: 'url', ajuda: 'Ex.: https://doi.org/10.1590/… ou o endereço do PDF.' },
     ],
   },
 }

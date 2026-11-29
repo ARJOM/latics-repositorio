@@ -58,6 +58,8 @@ export interface Artigo {
   periodico: string
   ano: number
   link: string
+  categoria?: string
+  resumo?: string
 }
 
 export interface AcaoExtensao {

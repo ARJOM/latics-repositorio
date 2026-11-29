@@ -6,6 +6,7 @@ import CampoFormulario from '@/components/admin/CampoFormulario.vue'
 import { secoes, valorVazio } from '@/admin/secoes'
 import { atualizar, criar, listarTodos, obter } from '@/services/admin'
 import { mensagemErro } from '@/utils/erros'
+import { linkExterno } from '@/utils/format'
 
 const route = useRoute()
 const router = useRouter()
@@ -29,7 +30,11 @@ watch(
       if (id.value) {
         const r = await obter(secao.value.colecao, id.value)
         if (!r) naoEncontrado.value = true
-        else dados.value = Object.fromEntries(secao.value.campos.map((c) => [c.nome, r[c.nome] ?? valorVazio(c)]))
+        // Links guardados como marcador ("#") abririam o formulário inválido: viram campo vazio.
+        else
+          dados.value = Object.fromEntries(
+            secao.value.campos.map((c) => [c.nome, c.tipo === 'url' && r[c.nome] && !linkExterno(r[c.nome] as string) ? '' : (r[c.nome] ?? valorVazio(c))]),
+          )
       } else {
         // Valores iniciais: primeira opção dos selects obrigatórios.
         dados.value = Object.fromEntries(

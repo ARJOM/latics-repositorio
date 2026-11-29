@@ -36,6 +36,7 @@ const router = createRouter({
         { path: 'videos', name: 'videos', component: () => import('@/views/public/VideosView.vue'), meta: { title: 'Vídeos — LATICS' } },
         { path: 'extensao/:id', name: 'acao-extensao', component: () => import('@/views/public/AcaoExtensaoView.vue'), meta: { title: 'Extensão — LATICS' } },
         { path: 'extensao', name: 'extensao', component: () => import('@/views/public/ExtensaoView.vue'), meta: { title: 'Extensão — LATICS' } },
+        { path: 'artigos/:id', name: 'artigo', component: () => import('@/views/public/ArtigoDetalheView.vue'), meta: { title: 'Artigo — LATICS' } },
         { path: 'artigos', name: 'artigos', component: () => import('@/views/public/ArtigosView.vue'), meta: { title: 'Artigos Acadêmicos — LATICS' } },
       ],
     },

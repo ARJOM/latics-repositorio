@@ -78,6 +78,19 @@ async function main() {
     sitemap.push({ caminho: `/tecnologias/${d.id}`, modificado: (t.updatedAt as Timestamp | undefined)?.toDate() })
   }
 
+  const artigos = await db.collection('artigos').where('active', '==', true).get()
+  for (const d of artigos.docs) {
+    if (!idValido(d.id)) continue
+    const a = d.data()
+    const referencia = `${a.autores}. ${a.periodico}, ${a.ano}.`
+    gravar(
+      `/artigos/${d.id}`,
+      { titulo: `${a.titulo} — LATICS`, descricao: a.resumo || referencia, tipo: 'article' },
+      bloco(a.titulo, referencia, a.resumo ?? ''),
+    )
+    sitemap.push({ caminho: `/artigos/${d.id}`, modificado: (a.updatedAt as Timestamp | undefined)?.toDate() })
+  }
+
   const acoes = await db.collection('acoesExtensao').where('active', '==', true).get()
   for (const d of acoes.docs) {
     if (!idValido(d.id)) continue
@@ -105,7 +118,7 @@ async function main() {
   )
   writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nDisallow: /admin\n\nSitemap: ${SITE_URL}/sitemap.xml\n`)
 
-  console.log(`${sitemap.length} páginas no sitemap (${textos.size} textos, ${tecnologias.size} tecnologias, ${acoes.size} ações de extensão)`)
+  console.log(`${sitemap.length} páginas no sitemap (${textos.size} textos, ${tecnologias.size} tecnologias, ${artigos.size} artigos, ${acoes.size} ações de extensão)`)
 }
 
 main().catch((e) => {

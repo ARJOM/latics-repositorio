@@ -19,6 +19,16 @@ export function textoPlano(markdown = ''): string {
     .join(' ')
 }
 
+/** Link externo de verdade (descarta vazios e marcadores como "#"). */
+export const linkExterno = (link?: string): link is string => !!link && /^https?:\/\/\S+\.\S+/i.test(link)
+
+/** Rótulo do botão de um link de artigo: DOI, PDF ou genérico. */
+export function rotuloLinkArtigo(link: string): 'DOI' | 'PDF' | 'Artigo' {
+  if (/doi\.org\//i.test(link)) return 'DOI'
+  if (/\.pdf($|[?#])/i.test(link)) return 'PDF'
+  return 'Artigo'
+}
+
 /** "Set 2025" — formato usado nos cards do protótipo. */
 export function mesAno(data: Date): string {
   return `${meses[data.getMonth()]} ${data.getFullYear()}`

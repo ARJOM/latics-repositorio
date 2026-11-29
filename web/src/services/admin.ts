@@ -77,9 +77,10 @@ export async function obter(colecao: NomeColecao, id: string) {
   return snap.exists() ? ({ id: snap.id, ...paraDate(snap.data()) } as Registro) : null
 }
 
-// Textos guardam as palavras do título para a busca do site.
+// Coleções buscadas por título guardam as palavras do título (artigos ainda buscam no navegador, mas já gravam).
+const comPalavras: NomeColecao[] = ['textos', 'artigos']
 const comIndice = (colecao: NomeColecao, dados: Record<string, unknown>) =>
-  colecao === 'textos' && typeof dados.titulo === 'string' ? { ...dados, palavras: palavrasBusca(dados.titulo) } : dados
+  comPalavras.includes(colecao) && typeof dados.titulo === 'string' ? { ...dados, palavras: palavrasBusca(dados.titulo) } : dados
 
 export async function criar(colecao: NomeColecao, dados: Record<string, unknown>, ordem: number) {
   const ref = await addDoc(collection(db, colecao), {
