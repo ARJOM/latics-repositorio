@@ -137,8 +137,10 @@ async function confirmar() {
 
     const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, props.tipo, props.qualidade))
     if (!blob) throw new Error('Não foi possível gerar a imagem.')
-    const nome = props.arquivo.name.replace(/\.[^.]+$/, '') + (props.tipo === 'image/webp' ? '.webp' : '.jpg')
-    emit('confirmar', new File([blob], nome, { type: props.tipo }))
+    // Navegadores sem codificador do formato pedido (ex.: WebP no Safari) devolvem PNG: usa o tipo real.
+    const tipo = blob.type || props.tipo
+    const nome = props.arquivo.name.replace(/\.[^.]+$/, '') + '.' + (tipo.split('/')[1] ?? 'jpg').replace('jpeg', 'jpg')
+    emit('confirmar', new File([blob], nome, { type: tipo }))
   } finally {
     gerando.value = false
   }

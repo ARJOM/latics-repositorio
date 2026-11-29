@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { ImagePlus, Loader2, Plus, Trash2 } from 'lucide-vue-next'
 import type { Campo } from '@/admin/secoes'
-import { enviarImagem } from '@/services/admin'
+import { enviarImagem, TAMANHO_MAX_IMAGEM } from '@/services/admin'
 import { mensagemErro } from '@/utils/erros'
 import RecorteImagem from './RecorteImagem.vue'
 
@@ -59,7 +59,11 @@ function recortou(arquivo: File) {
   enviar(arquivo)
 }
 async function enviar(arquivo: File) {
-  if (arquivo.size > 2 * 1024 * 1024) return (erroUpload.value = 'A imagem precisa ter no máximo 2 MB.')
+  if (!arquivo.type.startsWith('image/')) return (erroUpload.value = 'Escolha um arquivo de imagem (JPG, PNG ou WebP).')
+  if (arquivo.size > TAMANHO_MAX_IMAGEM) {
+    const mb = (arquivo.size / 1024 / 1024).toFixed(1).replace('.', ',')
+    return (erroUpload.value = `A imagem tem ${mb} MB; o máximo é ${TAMANHO_MAX_IMAGEM / 1024 / 1024} MB.`)
+  }
   enviando.value = true
   try {
     model.value = await enviarImagem(arquivo, props.pasta)

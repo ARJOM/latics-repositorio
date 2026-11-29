@@ -112,6 +112,9 @@ export async function salvarConfig(nome: string, dados: Record<string, unknown>)
   await setDoc(doc(db, 'config', nome), { ...dados, updatedAt: serverTimestamp() }, { merge: true })
 }
 
+/** Limite de upload; precisa bater com storage.rules. */
+export const TAMANHO_MAX_IMAGEM = 5 * 1024 * 1024
+
 /** Envia uma imagem para imagens/{pasta}/ e devolve a URL pública. */
 export async function enviarImagem(arquivo: File, pasta: string) {
   const extensao = arquivo.name.split('.').pop()?.toLowerCase() ?? 'jpg'
