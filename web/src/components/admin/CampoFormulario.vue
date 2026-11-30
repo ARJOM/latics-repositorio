@@ -37,8 +37,9 @@ const texto = computed({
 const inputUrl = ref<HTMLInputElement | null>(null)
 const erroUrl = ref('')
 function validarUrl() {
+  if (props.campo.tipo !== 'url') return
   const dominios = props.campo.dominios
-  const valor = texto.value.trim()
+  const valor = String(model.value ?? '').trim()
   let msg = ''
   if (valor && dominios?.length) {
     let host = ''
@@ -54,7 +55,7 @@ function validarUrl() {
 }
 /** Ao sair do campo: número do ORCID vira link; endereço sem protocolo ganha https://. */
 function completarUrl() {
-  const valor = texto.value.trim()
+  const valor = String(model.value ?? '').trim()
   if (props.campo.dominios?.includes('orcid.org') && /^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/i.test(valor)) {
     texto.value = `https://orcid.org/${valor.toUpperCase()}`
   } else if (valor && !/^https?:\/\//i.test(valor) && /^[\w-]+(\.[\w-]+)+(\/|$)/.test(valor)) {
@@ -62,7 +63,8 @@ function completarUrl() {
   }
   validarUrl()
 }
-watch(texto, validarUrl, { flush: 'post' })
+// Só os campos de link observam o valor (nos demais o modelo pode ser Date, número, lista…).
+if (props.campo.tipo === 'url') watch(texto, validarUrl, { flush: 'post' })
 
 const numero = computed({
   get: () => (model.value ?? '') as number | '',
