@@ -78,7 +78,7 @@ export async function obter(colecao: NomeColecao, id: string) {
 }
 
 // Coleções buscadas por título guardam as palavras do título (artigos ainda buscam no navegador, mas já gravam).
-const comPalavras: NomeColecao[] = ['textos', 'artigos']
+const comPalavras: NomeColecao[] = ['textos', 'noticias', 'artigos']
 const comIndice = (colecao: NomeColecao, dados: Record<string, unknown>) =>
   comPalavras.includes(colecao) && typeof dados.titulo === 'string' ? { ...dados, palavras: palavrasBusca(dados.titulo) } : dados
 

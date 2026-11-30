@@ -30,6 +30,8 @@ const router = createRouter({
       children: [
         { path: '', name: 'home', component: () => import('@/views/public/HomeView.vue'), meta: { title: 'LATICS — Grupo de Pesquisa em TIC e Saúde' } },
         { path: 'textos-autorais/:id', name: 'texto', component: () => import('@/views/public/TextoDetalheView.vue'), meta: { title: 'Texto — LATICS' } },
+        { path: 'noticias/:id', name: 'noticia', component: () => import('@/views/public/NoticiaDetalheView.vue'), meta: { title: 'Notícia — LATICS' } },
+        { path: 'noticias', name: 'noticias', component: () => import('@/views/public/NoticiasView.vue'), meta: { title: 'Notícias — LATICS' } },
         { path: 'tecnologias/:id', name: 'tecnologia', component: () => import('@/views/public/TecnologiaDetalheView.vue'), meta: { title: 'Tecnologia — LATICS' } },
         { path: 'textos-autorais', name: 'textos', component: () => import('@/views/public/TextosAutoraisView.vue'), meta: { title: 'Textos Autorais: manuscritos críticos e reflexivos — LATICS' } },
         { path: 'tecnologias', name: 'tecnologias', component: () => import('@/views/public/TecnologiasView.vue'), meta: { title: 'Tecnologias — LATICS' } },

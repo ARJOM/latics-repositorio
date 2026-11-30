@@ -24,6 +24,10 @@ export const paginas: Record<string, Seo> = {
     descricao:
       'Manuscritos críticos e reflexivos da equipe do LATICS: textos de educação em saúde, ensaios, relatos de experiência e textos de opinião.',
   },
+  '/noticias': {
+    titulo: 'Notícias — LATICS',
+    descricao: 'Notícias do LATICS: eventos, publicações, ações de extensão e novidades da equipe.',
+  },
   '/tecnologias': {
     titulo: 'Tecnologias — LATICS',
     descricao: 'Sistemas, sites e aplicativos desenvolvidos pelo LATICS para o cuidado e a educação em saúde.',

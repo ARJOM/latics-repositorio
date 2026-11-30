@@ -40,7 +40,7 @@ export interface Secao {
 export const categoriasArtigo = ['Artigo original', 'Revisão', 'Relato de experiência', 'Resumo em evento', 'Capítulo de livro']
 
 /** Páginas públicas que um card pode abrir. */
-export const paginasSite = ['/extensao', '/tecnologias', '/textos-autorais', '/videos', '/artigos']
+export const paginasSite = ['/extensao', '/tecnologias', '/textos-autorais', '/noticias', '/videos', '/artigos']
 
 export const icones = ['FlaskConical', 'Cpu', 'HeartHandshake', 'GraduationCap', 'BookOpen', 'Users', 'Stethoscope', 'Microscope', 'Lightbulb', 'Globe']
 
@@ -120,6 +120,23 @@ export const secoes: Record<string, Secao> = {
       { nome: 'data', rotulo: 'Data', tipo: 'data', obrigatorio: true },
       { nome: 'resumo', rotulo: 'Resumo', tipo: 'textarea', obrigatorio: true },
       { nome: 'conteudo', rotulo: 'Conteúdo', tipo: 'markdown', ajuda: 'Aceita Markdown: **negrito**, *itálico*, ## títulos, listas e [links](https://…).' },
+    ],
+  },
+  noticias: {
+    colecao: 'noticias',
+    titulo: 'Notícias',
+    singular: 'notícia',
+    novo: 'Nova notícia',
+    colunas: ['titulo', 'autor', 'data'],
+    ordenavel: false,
+    paginada: true,
+    campos: [
+      { nome: 'titulo', rotulo: 'Título', tipo: 'texto', obrigatorio: true },
+      { nome: 'data', rotulo: 'Data', tipo: 'data', obrigatorio: true },
+      { nome: 'autor', rotulo: 'Autor', tipo: 'texto', obrigatorio: true, ajuda: 'Pessoa ou equipe, ex.: Equipe LATICS.' },
+      { nome: 'resumo', rotulo: 'Resumo', tipo: 'textarea', obrigatorio: true, ajuda: 'Aparece no cartão da lista e no topo da notícia.' },
+      { nome: 'imagemUrl', rotulo: 'Imagem de capa', tipo: 'imagem', proporcao: 16 / 9 },
+      { nome: 'conteudo', rotulo: 'Conteúdo', tipo: 'markdown', ajuda: 'Aceita Markdown: **negrito**, *itálico*, ## títulos, listas, [links](https://…) e imagens.' },
     ],
   },
   videos: {

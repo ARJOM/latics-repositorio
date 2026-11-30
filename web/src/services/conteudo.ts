@@ -24,6 +24,7 @@ import type {
   ConfigSite,
   Membro,
   Tecnologia,
+  Noticia,
   Texto,
   Video,
 } from '@/types'
@@ -33,6 +34,7 @@ export interface Colecoes {
   tecnologias: Tecnologia
   equipe: Membro
   textos: Texto
+  noticias: Noticia
   videos: Video
   artigos: Artigo
   acoesExtensao: AcaoExtensao
@@ -53,6 +55,7 @@ const ordenacao: Record<NomeColecao, [campo: string, direcao: 'asc' | 'desc']> =
   equipe: ['ordem', 'asc'],
   videos: ['ordem', 'asc'],
   textos: ['data', 'desc'],
+  noticias: ['data', 'desc'],
   acoesExtensao: ['data', 'desc'],
   artigos: ['ano', 'desc'],
 }
@@ -92,7 +95,7 @@ export async function obterAtivo<K extends NomeColecao>(nome: K, id: string): Pr
 }
 
 /** Coleções com campo `data` e índice de busca `palavras`, listadas em páginas direto do Firestore. */
-export type ColecaoDatada = 'textos'
+export type ColecaoDatada = 'textos' | 'noticias'
 
 /**
  * Documentos publicados, do mais recente ao mais antigo, em páginas.

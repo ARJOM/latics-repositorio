@@ -43,6 +43,17 @@ export interface Texto {
   blogUrl?: string
 }
 
+export interface Noticia {
+  id: string
+  titulo: string
+  autor: string
+  data: Date
+  resumo: string
+  /** Markdown. */
+  conteudo?: string
+  imagemUrl?: string
+}
+
 export interface Video {
   id: string
   titulo: string

@@ -70,6 +70,19 @@ async function main() {
     sitemap.push({ caminho: `/textos-autorais/${d.id}`, modificado: (t.updatedAt as Timestamp | undefined)?.toDate() ?? data })
   }
 
+  const noticias = await db.collection('noticias').where('active', '==', true).get()
+  for (const d of noticias.docs) {
+    if (!idValido(d.id)) continue
+    const n = d.data()
+    const data = (n.data as Timestamp).toDate()
+    gravar(
+      `/noticias/${d.id}`,
+      { titulo: `${n.titulo} — LATICS`, descricao: n.resumo || n.titulo, imagem: n.imagemUrl || primeiraImagem(n.conteudo), tipo: 'article' },
+      bloco(n.titulo, n.resumo ?? '', `${n.autor} · ${mesAno(data)}`),
+    )
+    sitemap.push({ caminho: `/noticias/${d.id}`, modificado: (n.updatedAt as Timestamp | undefined)?.toDate() ?? data })
+  }
+
   const tecnologias = await db.collection('tecnologias').where('active', '==', true).get()
   for (const d of tecnologias.docs) {
     if (!idValido(d.id)) continue
@@ -118,7 +131,7 @@ async function main() {
   )
   writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nDisallow: /admin\n\nSitemap: ${SITE_URL}/sitemap.xml\n`)
 
-  console.log(`${sitemap.length} páginas no sitemap (${textos.size} textos, ${tecnologias.size} tecnologias, ${artigos.size} artigos, ${acoes.size} ações de extensão)`)
+  console.log(`${sitemap.length} páginas no sitemap (${textos.size} textos, ${noticias.size} notícias, ${tecnologias.size} tecnologias, ${artigos.size} artigos, ${acoes.size} ações de extensão)`)
 }
 
 main().catch((e) => {
