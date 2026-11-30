@@ -51,8 +51,13 @@ watch(
 )
 
 // Campos vazios são gravados como string vazia (texto) ou removidos do formulário (null → '').
-const limpar = () =>
-  Object.fromEntries(Object.entries(dados.value).map(([k, v]) => [k, typeof v === 'string' ? v.trim() : (v ?? '')]))
+// Listas de textos (nomes, URLs da galeria) perdem espaços e itens vazios.
+const limparValor = (v: unknown) => {
+  if (typeof v === 'string') return v.trim()
+  if (Array.isArray(v) && v.every((x) => typeof x === 'string')) return v.map((x) => x.trim()).filter(Boolean)
+  return v ?? ''
+}
+const limpar = () => Object.fromEntries(Object.entries(dados.value).map(([k, v]) => [k, limparValor(v)]))
 
 async function salvar() {
   salvando.value = true

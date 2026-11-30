@@ -73,11 +73,25 @@ export interface Artigo {
   resumo?: string
 }
 
+export interface ProgramaExtensao {
+  id: string
+  titulo: string
+  /** Orientadores/coordenadores (um ou mais). */
+  coordenadores?: string[]
+  /** Markdown. */
+  descricao: string
+  imagemUrl?: string
+  galeria?: string[]
+  indicadores?: { valor: string; rotulo: string }[]
+}
+
 export interface AcaoExtensao {
   id: string
   titulo: string
   local: string
   data: Date
+  /** Programa ao qual a ação pertence; vazio = ação avulsa. */
+  programaId?: string
   /** Markdown exibido na página da ação. */
   descricao?: string
   imagemUrl?: string
@@ -106,9 +120,11 @@ export interface ConfigContato {
 export interface ConfigExtensao {
   /** Texto abaixo do título da página Extensão. */
   subtitulo: string
-  programa: string
-  descricao: string
-  imagemUrl: string
-  galeria: string[]
-  indicadores: { valor: string; rotulo: string }[]
+  // Programa único de antes da coleção programasExtensao. Só é exibido enquanto não houver programa
+  // publicado; scripts/migrar-programa-extensao.ts copia estes campos para um programa.
+  programa?: string
+  descricao?: string
+  imagemUrl?: string
+  galeria?: string[]
+  indicadores?: { valor: string; rotulo: string }[]
 }

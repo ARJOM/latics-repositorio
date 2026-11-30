@@ -104,6 +104,20 @@ async function main() {
     sitemap.push({ caminho: `/artigos/${d.id}`, modificado: (a.updatedAt as Timestamp | undefined)?.toDate() })
   }
 
+  const programas = await db.collection('programasExtensao').where('active', '==', true).get()
+  for (const d of programas.docs) {
+    if (!idValido(d.id)) continue
+    const p = d.data()
+    const descricao = textoPlano(p.descricao) || p.titulo
+    const coordenacao = Array.isArray(p.coordenadores) && p.coordenadores.length ? `Coordenação: ${p.coordenadores.join(', ')}` : ''
+    gravar(
+      `/extensao/programas/${d.id}`,
+      { titulo: `${p.titulo} — LATICS`, descricao, imagem: p.imagemUrl || p.galeria?.[0] },
+      bloco(p.titulo, coordenacao, descricao),
+    )
+    sitemap.push({ caminho: `/extensao/programas/${d.id}`, modificado: (p.updatedAt as Timestamp | undefined)?.toDate() })
+  }
+
   const acoes = await db.collection('acoesExtensao').where('active', '==', true).get()
   for (const d of acoes.docs) {
     if (!idValido(d.id)) continue
@@ -131,7 +145,7 @@ async function main() {
   )
   writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nDisallow: /admin\n\nSitemap: ${SITE_URL}/sitemap.xml\n`)
 
-  console.log(`${sitemap.length} páginas no sitemap (${textos.size} textos, ${noticias.size} notícias, ${tecnologias.size} tecnologias, ${artigos.size} artigos, ${acoes.size} ações de extensão)`)
+  console.log(`${sitemap.length} páginas no sitemap (${textos.size} textos, ${noticias.size} notícias, ${tecnologias.size} tecnologias, ${artigos.size} artigos, ${programas.size} programas, ${acoes.size} ações de extensão)`)
 }
 
 main().catch((e) => {

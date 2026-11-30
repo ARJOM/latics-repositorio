@@ -25,6 +25,7 @@ import type {
   Membro,
   Tecnologia,
   Noticia,
+  ProgramaExtensao,
   Texto,
   Video,
 } from '@/types'
@@ -37,6 +38,7 @@ export interface Colecoes {
   noticias: Noticia
   videos: Video
   artigos: Artigo
+  programasExtensao: ProgramaExtensao
   acoesExtensao: AcaoExtensao
 }
 
@@ -56,6 +58,7 @@ const ordenacao: Record<NomeColecao, [campo: string, direcao: 'asc' | 'desc']> =
   videos: ['ordem', 'asc'],
   textos: ['data', 'desc'],
   noticias: ['data', 'desc'],
+  programasExtensao: ['ordem', 'asc'],
   acoesExtensao: ['data', 'desc'],
   artigos: ['ano', 'desc'],
 }

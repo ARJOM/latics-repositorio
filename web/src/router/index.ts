@@ -36,6 +36,7 @@ const router = createRouter({
         { path: 'textos-autorais', name: 'textos', component: () => import('@/views/public/TextosAutoraisView.vue'), meta: { title: 'Textos Autorais: manuscritos críticos e reflexivos — LATICS' } },
         { path: 'tecnologias', name: 'tecnologias', component: () => import('@/views/public/TecnologiasView.vue'), meta: { title: 'Tecnologias — LATICS' } },
         { path: 'videos', name: 'videos', component: () => import('@/views/public/VideosView.vue'), meta: { title: 'Vídeos — LATICS' } },
+        { path: 'extensao/programas/:id', name: 'programa-extensao', component: () => import('@/views/public/ProgramaExtensaoView.vue'), meta: { title: 'Extensão — LATICS' } },
         { path: 'extensao/:id', name: 'acao-extensao', component: () => import('@/views/public/AcaoExtensaoView.vue'), meta: { title: 'Extensão — LATICS' } },
         { path: 'extensao', name: 'extensao', component: () => import('@/views/public/ExtensaoView.vue'), meta: { title: 'Extensão — LATICS' } },
         { path: 'artigos/:id', name: 'artigo', component: () => import('@/views/public/ArtigoDetalheView.vue'), meta: { title: 'Artigo — LATICS' } },

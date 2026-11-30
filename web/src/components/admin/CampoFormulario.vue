@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { ArrowLeft, ArrowRight, ImagePlus, Loader2, Plus, Trash2 } from 'lucide-vue-next'
 import type { Campo } from '@/admin/secoes'
-import { enviarImagem, TAMANHO_MAX_IMAGEM } from '@/services/admin'
+import { enviarImagem, listarTodos, TAMANHO_MAX_IMAGEM, type Registro } from '@/services/admin'
 import { mensagemErro } from '@/utils/erros'
 import RecorteImagem from './RecorteImagem.vue'
 import { reduzirImagem } from '@/utils/imagem'
@@ -152,6 +152,27 @@ function moverFoto(i: number, d: -1 | 1) {
 }
 const removerFoto = (i: number) => (model.value = galeria.value.filter((_, j) => j !== i))
 
+// Lista de textos (ex.: coordenadores). Itens vazios são descartados ao salvar.
+const lista = computed(() => (Array.isArray(model.value) ? (model.value as string[]) : []))
+const alterarLista = (itens: string[]) => (model.value = itens)
+const listaNova = ref<HTMLElement | null>(null)
+async function adicionarItemLista() {
+  alterarLista([...lista.value, ''])
+  await nextTick()
+  ;[...(listaNova.value?.querySelectorAll<HTMLInputElement>('input') ?? [])].at(-1)?.focus()
+}
+
+// Referência: opções vêm da coleção indicada; itens ocultos aparecem marcados.
+const opcoesRef = ref<Registro[]>([])
+const carregandoRef = ref(false)
+if (props.campo.tipo === 'referencia' && props.campo.colecaoRef) {
+  carregandoRef.value = true
+  listarTodos(props.campo.colecaoRef, 'ordem', 'asc')
+    .then((r) => (opcoesRef.value = r))
+    .catch((e) => (erroUpload.value = mensagemErro(e)))
+    .finally(() => (carregandoRef.value = false))
+}
+
 // Indicadores
 type Indicador = { valor: string; rotulo: string }
 const indicadores = computed(() => (Array.isArray(model.value) ? (model.value as Indicador[]) : []))
@@ -218,6 +239,36 @@ const alterarIndicadores = (lista: Indicador[]) => (model.value = lista)
         @cancelar="paraRecortar = null"
       />
     </div>
+
+    <div v-else-if="campo.tipo === 'lista'" ref="listaNova" class="space-y-2">
+      <div v-for="(item, i) in lista" :key="i" class="flex gap-2">
+        <input
+          :id="i === 0 ? id : undefined"
+          :value="item"
+          :placeholder="campo.placeholder"
+          :aria-label="`${campo.rotulo} ${i + 1}`"
+          :class="base"
+          @input="alterarLista(lista.map((x, j) => (j === i ? ($event.target as HTMLInputElement).value : x)))"
+          @keydown.enter.prevent="adicionarItemLista"
+        />
+        <button type="button" class="shrink-0 px-2 text-muted-foreground hover:text-destructive" :aria-label="`Remover ${item || 'item ' + (i + 1)}`" @click="alterarLista(lista.filter((_, j) => j !== i))">
+          <Trash2 :size="18" />
+        </button>
+      </div>
+      <button type="button" class="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline" @click="adicionarItemLista">
+        <Plus :size="16" /> Adicionar nome
+      </button>
+    </div>
+
+    <template v-else-if="campo.tipo === 'referencia'">
+      <select :id v-model="texto" :required="campo.obrigatorio" :disabled="carregandoRef" :class="base">
+        <option value="">{{ carregandoRef ? 'Carregando…' : (campo.opcaoVazia ?? '—') }}</option>
+        <option v-for="o in opcoesRef" :key="o.id" :value="o.id">{{ o.titulo }}{{ o.active ? '' : ' (oculto)' }}</option>
+        <!-- Referência a um documento que não está mais na lista: mantém o valor visível. -->
+        <option v-if="texto && !carregandoRef && !opcoesRef.some((o) => o.id === texto)" :value="texto">Item removido ou inexistente ({{ texto }})</option>
+      </select>
+      <p v-if="erroUpload" class="mt-1.5 text-sm text-destructive">{{ erroUpload }}</p>
+    </template>
 
     <div v-else-if="campo.tipo === 'galeria'" class="space-y-3">
       <ul v-if="galeria.length" class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">

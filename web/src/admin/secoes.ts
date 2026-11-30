@@ -1,7 +1,21 @@
 // Descrição de cada coleção editável no painel. ResourceTable e ResourceForm montam as telas a partir daqui.
 import type { NomeColecao } from '@/services/conteudo'
 
-export type TipoCampo = 'texto' | 'textarea' | 'markdown' | 'url' | 'numero' | 'data' | 'select' | 'imagem' | 'galeria' | 'indicadores'
+export type TipoCampo =
+  | 'texto'
+  | 'textarea'
+  | 'markdown'
+  | 'url'
+  | 'numero'
+  | 'data'
+  | 'select'
+  | 'imagem'
+  | 'galeria'
+  | 'indicadores'
+  /** Lista de textos curtos (ex.: nomes), com adicionar e remover. */
+  | 'lista'
+  /** Escolha de um documento de outra coleção (guarda o id; vazio = nenhum). */
+  | 'referencia'
 
 export interface Campo {
   nome: string
@@ -20,6 +34,10 @@ export interface Campo {
   dominios?: string[]
   /** Texto de exemplo dentro do campo. */
   placeholder?: string
+  /** Referência: coleção cujos documentos aparecem como opções (pelo título). */
+  colecaoRef?: NomeColecao
+  /** Referência: rótulo da opção vazia (padrão "—"). */
+  opcaoVazia?: string
 }
 
 export interface Secao {
@@ -153,6 +171,28 @@ export const secoes: Record<string, Secao> = {
       { nome: 'descricao', rotulo: 'Descrição', tipo: 'textarea', ajuda: 'Aparece abaixo do player.' },
     ],
   },
+  programasExtensao: {
+    colecao: 'programasExtensao',
+    titulo: 'Programas de extensão',
+    singular: 'programa',
+    novo: 'Novo programa',
+    colunas: ['titulo'],
+    ordenavel: true,
+    campos: [
+      { nome: 'titulo', rotulo: 'Título', tipo: 'texto', obrigatorio: true },
+      {
+        nome: 'coordenadores',
+        rotulo: 'Orientadores/coordenadores',
+        tipo: 'lista',
+        placeholder: 'Nome completo',
+        ajuda: 'Um nome por linha; adicione quantos forem necessários.',
+      },
+      { nome: 'imagemUrl', rotulo: 'Imagem', tipo: 'imagem', proporcao: 3 / 2, ajuda: 'Aparece no cartão do programa e no topo da página dele.' },
+      { nome: 'descricao', rotulo: 'Descrição', tipo: 'markdown', obrigatorio: true, ajuda: 'Aceita Markdown: **negrito**, *itálico*, ## títulos, listas e [links](https://…). O cartão mostra o começo.' },
+      { nome: 'indicadores', rotulo: 'Indicadores', tipo: 'indicadores', ajuda: 'Números de destaque do programa, como "+40 ações".' },
+      { nome: 'galeria', rotulo: 'Galeria de fotos', tipo: 'galeria', ajuda: 'Fotos exibidas na página do programa. Use as setas para mudar a ordem.' },
+    ],
+  },
   acoesExtensao: {
     colecao: 'acoesExtensao',
     titulo: 'Ações de extensão',
@@ -164,6 +204,14 @@ export const secoes: Record<string, Secao> = {
       { nome: 'titulo', rotulo: 'Título', tipo: 'texto', obrigatorio: true },
       { nome: 'local', rotulo: 'Local', tipo: 'texto', obrigatorio: true },
       { nome: 'data', rotulo: 'Data', tipo: 'data', obrigatorio: true },
+      {
+        nome: 'programaId',
+        rotulo: 'Programa',
+        tipo: 'referencia',
+        colecaoRef: 'programasExtensao',
+        opcaoVazia: 'Nenhum (ação avulsa)',
+        ajuda: 'A ação aparece também na página do programa escolhido.',
+      },
       { nome: 'imagemUrl', rotulo: 'Imagem de capa', tipo: 'imagem', proporcao: 3 / 2, ajuda: 'Aparece na lista de ações e no topo da página da ação.' },
       { nome: 'descricao', rotulo: 'Descrição', tipo: 'markdown', ajuda: 'Texto da página da ação. Aceita Markdown: **negrito**, *itálico*, ## títulos, listas e [links](https://…).' },
       { nome: 'galeria', rotulo: 'Galeria de fotos', tipo: 'galeria', ajuda: 'Fotos exibidas na página da ação. Use as setas para mudar a ordem.' },
@@ -231,15 +279,10 @@ export const configs: Record<string, SecaoConfig> = {
   },
   extensao: {
     doc: 'extensao',
-    titulo: 'Programa de extensão',
-    descricao: 'Textos, fotos e indicadores da página Extensão. As ações ficam em "Ações de extensão".',
+    titulo: 'Página de extensão',
+    descricao: 'Texto do topo da página Extensão. Programas e ações ficam em "Programas de extensão" e "Ações de extensão".',
     campos: [
       { nome: 'subtitulo', rotulo: 'Subtítulo da página', tipo: 'textarea', ajuda: 'Texto abaixo de "A universidade junto à comunidade".' },
-      { nome: 'programa', rotulo: 'Nome do programa', tipo: 'texto', ajuda: 'Aparece em "Sobre o programa".' },
-      { nome: 'descricao', rotulo: 'Descrição', tipo: 'textarea', obrigatorio: true, ajuda: 'Texto de "Sobre o programa". Deixe uma linha em branco entre parágrafos.' },
-      { nome: 'imagemUrl', rotulo: 'Imagem principal', tipo: 'imagem', proporcao: 3 / 2 },
-      { nome: 'galeria', rotulo: 'Galeria de fotos', tipo: 'galeria', ajuda: 'Fotos exibidas abaixo de "Sobre o programa". Use as setas para mudar a ordem.' },
-      { nome: 'indicadores', rotulo: 'Indicadores', tipo: 'indicadores', ajuda: 'Números de destaque, como "+40 ações".' },
     ],
   },
 }
@@ -251,4 +294,4 @@ export function proporcaoImagem(nome: string, campo = 'imagemUrl') {
 }
 
 /** Valor de um campo ainda não preenchido: listas começam vazias, o resto como null (gravado como ''). */
-export const valorVazio = (campo: Campo) => (campo.tipo === 'galeria' || campo.tipo === 'indicadores' ? [] : null)
+export const valorVazio = (campo: Campo) => (['galeria', 'indicadores', 'lista'].includes(campo.tipo) ? [] : null)

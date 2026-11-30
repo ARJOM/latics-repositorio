@@ -21,9 +21,4 @@ export const contatoPadrao: ConfigContato = {
 
 export const extensaoPadrao: ConfigExtensao = {
   subtitulo: 'Promovendo a integração entre universidade e sociedade por meio de educação, saúde e cuidado.',
-  programa: '',
-  descricao: '',
-  imagemUrl: '',
-  galeria: [],
-  indicadores: [],
 }
