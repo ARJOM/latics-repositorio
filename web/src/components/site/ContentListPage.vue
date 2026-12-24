@@ -4,7 +4,7 @@ import PageHeader from './PageHeader.vue'
 import EstadoLista from './EstadoLista.vue'
 import type { ContentFilters } from '@/composables/useContentFilters'
 
-// Página de lista com cabeçalho, "Buscar por título", "Filtrar por ano", grade de cartões e "Carregar mais".
+// Página de lista com cabeçalho, "Buscar por título", "Filtrar por ano" (opcional), grade de cartões e "Carregar mais".
 // O estado vem de useContentFilters; cada item é desenhado pelo slot "card" (normalmente um ContentCard).
 defineProps<{
   eyebrow?: string
@@ -12,17 +12,24 @@ defineProps<{
   description: string
   /** Exemplo exibido no campo de busca. */
   exemploBusca: string
-  anos: number[]
+  /** Opções do filtro de ano; sem elas, ele não aparece. */
+  anos?: number[]
   filtros: ContentFilters<T>
 }>()
 
-defineSlots<{ card(props: { item: T }): unknown }>()
+defineSlots<{
+  card(props: { item: T }): unknown
+  /** Abas entre o cabeçalho e a busca (AbasPagina). */
+  abas?(): unknown
+}>()
 </script>
 
 <template>
   <PageHeader :eyebrow :title :description />
 
-  <div class="mx-auto max-w-6xl px-4 pt-10">
+  <div v-if="$slots.abas" class="mx-auto max-w-6xl px-4 pt-6"><slot name="abas" /></div>
+
+  <div :class="['mx-auto max-w-6xl px-4', $slots.abas ? 'pt-6' : 'pt-10']">
     <div class="flex flex-col gap-3 sm:flex-row">
       <label class="relative flex-1">
         <span class="sr-only">Buscar por título</span>
@@ -34,7 +41,7 @@ defineSlots<{ card(props: { item: T }): unknown }>()
           class="w-full rounded-full border border-input bg-card py-3 pr-4 pl-11 text-sm shadow-soft outline-none transition focus:border-primary focus:ring-2 focus:ring-ring/30"
         />
       </label>
-      <label>
+      <label v-if="anos">
         <span class="sr-only">Filtrar por ano</span>
         <select
           v-model="filtros.ano"
