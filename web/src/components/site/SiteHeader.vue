@@ -1,18 +1,22 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import { Menu, X } from 'lucide-vue-next'
 import Logo from './Logo.vue'
+import { divulgacao } from '@/divulgacao'
 
-const links = [
+// `paginas`: endereços em que o item fica ativo, quando não é só o próprio (abas).
+const links: { to: string; label: string; paginas?: string[] }[] = [
   { to: '/', label: 'Início' },
-  { to: '/textos-autorais', label: 'Divulgação científica' },
+  { to: '/textos-autorais', label: divulgacao.titulo, paginas: divulgacao.abas.map((a) => a.to) },
   { to: '/noticias', label: 'Notícias' },
   { to: '/tecnologias', label: 'Repositório de tecnologias' },
-  { to: '/videos', label: 'Vídeos' },
   { to: '/extensao', label: 'Extensão' },
   { to: '/artigos', label: 'Produção científica' },
 ]
+
+const route = useRoute()
+const ativo = (l: (typeof links)[number]) => (l.paginas ?? [l.to]).includes(route.path)
 
 const open = ref(false)
 </script>
@@ -25,13 +29,13 @@ const open = ref(false)
       </RouterLink>
 
       <nav class="hidden items-center gap-1 xl:flex" aria-label="Principal">
-        <RouterLink v-for="l in links" :key="l.to" :to="l.to" custom v-slot="{ href, navigate, isExactActive }">
+        <RouterLink v-for="l in links" :key="l.to" :to="l.to" custom v-slot="{ href, navigate }">
           <a
             :href="href"
             @click="navigate"
             :class="[
               'rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground',
-              isExactActive ? 'bg-secondary text-primary' : 'text-muted-foreground',
+              ativo(l) ? 'bg-secondary text-primary' : 'text-muted-foreground',
             ]"
           >
             {{ l.label }}
@@ -51,13 +55,13 @@ const open = ref(false)
     </div>
 
     <nav v-if="open" class="border-t border-border bg-background px-4 py-3 xl:hidden" aria-label="Principal">
-      <RouterLink v-for="l in links" :key="l.to" :to="l.to" custom v-slot="{ href, navigate, isExactActive }">
+      <RouterLink v-for="l in links" :key="l.to" :to="l.to" custom v-slot="{ href, navigate }">
         <a
           :href="href"
           @click="(e) => { navigate(e); open = false }"
           :class="[
             'block rounded-lg px-3 py-2.5 font-medium',
-            isExactActive ? 'bg-secondary text-primary' : 'text-muted-foreground',
+            ativo(l) ? 'bg-secondary text-primary' : 'text-muted-foreground',
           ]"
         >
           {{ l.label }}

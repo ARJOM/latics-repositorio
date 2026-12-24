@@ -1,30 +1,27 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { Play } from 'lucide-vue-next'
-import PageHeader from '@/components/site/PageHeader.vue'
+import AbasPagina from '@/components/site/AbasPagina.vue'
+import ContentListPage from '@/components/site/ContentListPage.vue'
 import VideoModal from '@/components/site/VideoModal.vue'
-import EstadoLista from '@/components/site/EstadoLista.vue'
-import { useLista } from '@/composables/useConteudo'
+import { paginarNoNavegador, useContentFilters } from '@/composables/useContentFilters'
+import { divulgacao } from '@/divulgacao'
+import { listarAtivos } from '@/services/conteudo'
 import type { Video } from '@/types'
 import { idYoutube, miniaturaYoutube } from '@/utils/youtube'
 
-const { itens: videos, carregando, erro } = useLista('videos')
+// Vêm todos de uma vez, na ordem manual do painel; a busca e as páginas ficam no navegador.
+const filtros = useContentFilters(paginarNoNavegador(() => listarAtivos('videos'), { titulo: (v) => v.titulo }), 'vídeos')
 const aberto = ref<Video | null>(null)
 </script>
 
 <template>
-  <PageHeader
-    eyebrow="Vídeos"
-    title="Divulgação científica"
-    description="Textos autorais, vídeos, entrevistas e outros materiais destinados à popularização da ciência."
-  />
-  <EstadoLista :carregando :erro :vazio="!videos.length">
-    <div class="mx-auto grid max-w-6xl gap-6 px-4 py-16 sm:grid-cols-2 lg:grid-cols-3">
+  <ContentListPage :title="divulgacao.titulo" :description="divulgacao.descricao" exemplo-busca="idoso" :filtros>
+    <template #abas><AbasPagina :abas="divulgacao.abas" :rotulo="divulgacao.titulo" /></template>
+    <template #card="{ item: v }">
       <button
-        v-for="v in videos"
-        :key="v.id"
         type="button"
-        class="group text-left disabled:cursor-default"
+        class="group self-start text-left disabled:cursor-default"
         :disabled="!idYoutube(v.youtubeUrl)"
         :aria-label="`Assistir: ${v.titulo}`"
         @click="aberto = v"
@@ -45,7 +42,7 @@ const aberto = ref<Video | null>(null)
         </div>
         <h2 class="mt-3 font-semibold group-hover:text-primary group-disabled:text-foreground">{{ v.titulo }}</h2>
       </button>
-    </div>
-  </EstadoLista>
+    </template>
+  </ContentListPage>
   <VideoModal :video="aberto" @fechar="aberto = null" />
 </template>

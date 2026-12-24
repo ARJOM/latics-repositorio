@@ -1,6 +1,6 @@
 // Busca por título, filtro por ano e "Carregar mais" das listas públicas (textos, publicações, notícias…).
 // Quem usa só informa como buscar uma página; o estado, a URL e a paginação ficam aqui.
-import { computed, reactive, ref, shallowRef, watch } from 'vue'
+import { computed, onScopeDispose, reactive, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { palavrasBusca } from '@/utils/busca'
 
@@ -62,6 +62,8 @@ export function useContentFilters<T, C>(buscar: Buscar<T, C>, nome: string): Con
       carregar()
     }, 350)
   })
+  // Ao sair da página antes da espera acabar, a busca não pode ir para a URL da página seguinte.
+  onScopeDispose(() => clearTimeout(espera))
   carregar()
 
   return reactive({
@@ -82,7 +84,7 @@ export function useContentFilters<T, C>(buscar: Buscar<T, C>, nome: string): Con
  */
 export function paginarNoNavegador<T>(
   carregarTodos: () => Promise<T[]>,
-  campos: { titulo: (item: T) => string; ano: (item: T) => number },
+  campos: { titulo: (item: T) => string; ano?: (item: T) => number },
   tamanho = 12,
 ): Buscar<T, number> {
   let todos: Promise<T[]> | null = null
@@ -94,7 +96,7 @@ export function paginarNoNavegador<T>(
     })
     const palavras = palavrasBusca(termo)
     const filtrados = lista.filter((item) => {
-      if (ano && campos.ano(item) !== ano) return false
+      if (ano && campos.ano && campos.ano(item) !== ano) return false
       const doTitulo = palavrasBusca(campos.titulo(item))
       return palavras.every((p) => doTitulo.some((w) => w.startsWith(p)))
     })
