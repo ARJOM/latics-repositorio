@@ -14,7 +14,7 @@ import {
   Stethoscope,
   Users,
 } from 'lucide-vue-next'
-import type { Component } from 'vue'
+import { computed, type Component } from 'vue'
 import hero from '@/assets/hero.jpg'
 import about from '@/assets/about.jpg'
 import IconOrcid from '@/components/icons/IconOrcid.vue'
@@ -26,6 +26,8 @@ import { sitePadrao } from '@/services/padroes'
 import { proporcaoImagem } from '@/admin/secoes'
 
 const site = useConfig('site', sitePadrao)
+// Cada bloco separado por linha em branco vira um parágrafo.
+const quemSomos = computed(() => site.value.quemSomosTexto.split(/\n\s*\n/).filter((p) => p.trim()))
 const { itens: areas } = useLista('areas')
 const { itens: tecnologias } = useLista('tecnologias')
 const { itens: equipe } = useLista('equipe')
@@ -43,8 +45,8 @@ const t = useScroller()
 <template>
   <section class="relative overflow-hidden">
     <img :src="site.heroImagemUrl || hero" alt="" width="1600" height="800" class="absolute inset-0 h-full w-full object-cover object-right" />
-    <!-- A imagem padrão já tem o lado esquerdo claro; uma foto enviada ganha um degradê para o texto continuar legível. -->
-    <div v-if="site.heroImagemUrl" class="absolute inset-0 bg-linear-to-r from-background via-background/85 to-background/10" />
+    <!-- Em telas estreitas a parte principal da imagem enviada fica atrás do texto; o degradê mantém a leitura. A partir de xl ela aparece inteira. -->
+    <div v-if="site.heroImagemUrl" class="absolute inset-0 bg-linear-to-r from-background via-background/85 to-background/10 xl:hidden" />
     <div class="relative mx-auto max-w-6xl px-4 py-24 md:py-36">
       <span class="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1 text-xs font-semibold text-primary backdrop-blur">
         <span class="h-1.5 w-1.5 rounded-full bg-accent" /> {{ site.heroSelo }}
@@ -55,7 +57,7 @@ const t = useScroller()
       <p class="mt-5 max-w-lg text-lg text-muted-foreground md:text-xl">{{ site.heroSubtitulo }}</p>
       <div class="mt-9 flex flex-wrap gap-3">
         <a href="#quem-somos" class="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 font-semibold text-primary-foreground shadow-lift transition hover:-translate-y-0.5">
-          Saiba mais <ArrowRight :size="18" />
+          Conheça o LATICS <ArrowRight :size="18" />
         </a>
         <RouterLink to="/tecnologias" class="inline-flex items-center rounded-full border border-border bg-card px-7 py-3.5 font-semibold transition hover:border-primary hover:text-primary">
           Nossas tecnologias
@@ -68,7 +70,9 @@ const t = useScroller()
     <div>
       <p class="mb-3 text-xs font-semibold tracking-widest text-primary uppercase">Quem somos</p>
       <h2 class="text-3xl font-extrabold md:text-4xl">{{ site.quemSomosTitulo }}</h2>
-      <p class="mt-6 text-lg leading-relaxed text-muted-foreground">{{ site.quemSomosTexto }}</p>
+      <div class="mt-6 space-y-4 text-lg leading-relaxed text-muted-foreground">
+        <p v-for="(p, i) in quemSomos" :key="i">{{ p }}</p>
+      </div>
     </div>
     <img :src="site.quemSomosImagemUrl || about" :alt="site.quemSomosImagemUrl ? '' : 'Ilustração de profissionais de saúde usando tecnologia'" width="1024" height="1024" loading="lazy" class="w-full rounded-3xl" />
   </section>

@@ -13,7 +13,7 @@ const anos = Array.from({ length: new Date().getFullYear() - 2024 }, (_, i) => n
 <template>
   <ContentListPage
     eyebrow="Notícias"
-    title="Acontece no LATICS"
+    title="LATICS informa"
     description="Eventos, publicações, ações de extensão e novidades da equipe."
     exemplo-busca="evento"
     :anos
