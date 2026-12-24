@@ -10,7 +10,7 @@ import ListaAcoes from '@/components/site/ListaAcoes.vue'
 import { useConfig, useLista } from '@/composables/useConteudo'
 import { extensaoPadrao } from '@/services/padroes'
 import { proporcaoImagem } from '@/admin/secoes'
-import { textoPlano } from '@/utils/format'
+import { paragrafos, textoPlano } from '@/utils/format'
 
 const extensaoConfig = useConfig('extensao', extensaoPadrao)
 const { itens: programas, carregando: carregandoProgramas, erro: erroProgramas } = useLista('programasExtensao')
@@ -26,7 +26,7 @@ const legado = computed(() => {
   return {
     programa: c.programa ?? '',
     imagemUrl: c.imagemUrl ?? '',
-    paragrafos: c.descricao.split(/\n\s*\n/).filter((p) => p.trim()),
+    paragrafos: paragrafos(c.descricao),
     indicadores: c.indicadores ?? [],
     galeria: Array.isArray(c.galeria) ? c.galeria : [],
   }

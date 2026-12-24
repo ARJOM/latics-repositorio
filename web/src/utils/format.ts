@@ -19,6 +19,9 @@ export function textoPlano(markdown = ''): string {
     .join(' ')
 }
 
+/** Parágrafos de um texto simples do painel (separados por linha em branco). */
+export const paragrafos = (texto = '') => texto.split(/\n\s*\n/).filter((p) => p.trim())
+
 /** Link externo de verdade (descarta vazios e marcadores como "#"). */
 export const linkExterno = (link?: string): link is string => !!link && /^https?:\/\/\S+\.\S+/i.test(link)
 

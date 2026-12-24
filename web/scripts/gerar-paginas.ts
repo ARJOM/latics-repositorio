@@ -87,7 +87,13 @@ async function main() {
   for (const d of tecnologias.docs) {
     if (!idValido(d.id)) continue
     const t = d.data()
-    gravar(`/tecnologias/${d.id}`, { titulo: `${t.titulo} — LATICS`, descricao: t.texto, imagem: t.imagemUrl }, bloco(t.titulo, t.texto))
+    const autoria = Array.isArray(t.autores) && t.autores.length ? [`Autoria: ${t.autores.join(', ')}`] : []
+    const orientacao = Array.isArray(t.orientadores) && t.orientadores.length ? [`Orientação: ${t.orientadores.join(', ')}`] : []
+    gravar(
+      `/tecnologias/${d.id}`,
+      { titulo: `${t.titulo} — LATICS`, descricao: t.texto, imagem: t.imagemUrl },
+      bloco(t.titulo, ...autoria, ...orientacao, t.texto),
+    )
     sitemap.push({ caminho: `/tecnologias/${d.id}`, modificado: (t.updatedAt as Timestamp | undefined)?.toDate() })
   }
 

@@ -162,6 +162,15 @@ async function adicionarItemLista() {
   ;[...(listaNova.value?.querySelectorAll<HTMLInputElement>('input') ?? [])].at(-1)?.focus()
 }
 
+// Sugestões da lista: nomes da equipe ainda não escolhidos. São só uma ajuda; sem elas o campo funciona igual.
+const nomesEquipe = ref<string[]>([])
+if (props.campo.sugerirEquipe) {
+  listarTodos('equipe', 'ordem', 'asc')
+    .then((r) => (nomesEquipe.value = r.map((m) => String(m.nome ?? '').replace(/\s+/g, ' ').trim()).filter(Boolean)))
+    .catch((e) => console.warn('Não foi possível carregar as sugestões da equipe:', e))
+}
+const sugestoes = computed(() => nomesEquipe.value.filter((n) => !lista.value.includes(n)))
+
 // Referência: opções vêm da coleção indicada; itens ocultos aparecem marcados.
 const opcoesRef = ref<Registro[]>([])
 const carregandoRef = ref(false)
@@ -247,6 +256,7 @@ const alterarIndicadores = (lista: Indicador[]) => (model.value = lista)
           :value="item"
           :placeholder="campo.placeholder"
           :aria-label="`${campo.rotulo} ${i + 1}`"
+          :list="campo.sugerirEquipe ? `${id}-sugestoes` : undefined"
           :class="base"
           @input="alterarLista(lista.map((x, j) => (j === i ? ($event.target as HTMLInputElement).value : x)))"
           @keydown.enter.prevent="adicionarItemLista"
@@ -255,6 +265,9 @@ const alterarIndicadores = (lista: Indicador[]) => (model.value = lista)
           <Trash2 :size="18" />
         </button>
       </div>
+      <datalist v-if="campo.sugerirEquipe" :id="`${id}-sugestoes`">
+        <option v-for="n in sugestoes" :key="n" :value="n" />
+      </datalist>
       <button type="button" class="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline" @click="adicionarItemLista">
         <Plus :size="16" /> Adicionar nome
       </button>

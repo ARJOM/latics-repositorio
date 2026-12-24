@@ -15,7 +15,17 @@ export interface Tecnologia {
   id: string
   titulo: string
   tag: string
+  /** Linha abaixo do título. */
+  subtitulo?: string
+  autores?: string[]
+  orientadores?: string[]
+  /** "Sobre a tecnologia"; também aparece nos cartões. */
   texto: string
+  eixoTematico?: string
+  publicoAlvo?: string
+  formato?: string
+  /** Ambiente de aplicação. */
+  ambiente?: string
   imagemUrl: string
   url: string
   tipo: 'site' | 'video'
