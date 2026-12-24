@@ -51,7 +51,22 @@ export const areas: Area[] = [
 ]
 
 export const tecnologias: Tecnologia[] = [
-  { id: 'infografico', titulo: 'Infográfico Interativo', tag: 'Web', texto: lorem, imagemUrl: tech, url: '', tipo: 'site' },
+  {
+    id: 'infografico',
+    titulo: 'Infográfico Interativo',
+    tag: 'Infográfico interativo',
+    subtitulo: 'Tecnologias cuidativo-educacionais em saúde',
+    autores: ['Autora de Exemplo', 'Autor de Exemplo'],
+    orientadores: ['Marcelo Fernandes'],
+    texto: lorem,
+    eixoTematico: 'Educação em saúde',
+    publicoAlvo: 'Profissionais de saúde',
+    formato: 'Tecnologia digital interativa',
+    ambiente: 'Atenção hospitalar',
+    imagemUrl: tech,
+    url: '',
+    tipo: 'site',
+  },
   { id: 'notificacao', titulo: 'Notificação Compulsória', tag: 'Sistema', texto: lorem, imagemUrl: tech, url: '', tipo: 'site' },
   { id: 'quiz-idoso', titulo: 'Quiz Cuidado ao Idoso', tag: 'Aplicativo', texto: lorem, imagemUrl: tech, url: '', tipo: 'site' },
   { id: 'exemplo', titulo: 'Exemplo', tag: 'Em desenvolvimento', texto: lorem, imagemUrl: tech, url: '', tipo: 'site' },

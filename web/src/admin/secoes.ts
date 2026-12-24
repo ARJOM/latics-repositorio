@@ -38,6 +38,8 @@ export interface Campo {
   colecaoRef?: NomeColecao
   /** Referência: rótulo da opção vazia (padrão "—"). */
   opcaoVazia?: string
+  /** Lista: sugere os nomes da equipe durante a digitação (aceita outros nomes). */
+  sugerirEquipe?: boolean
 }
 
 export interface Secao {
@@ -87,8 +89,28 @@ export const secoes: Record<string, Secao> = {
     ordenavel: true,
     campos: [
       { nome: 'titulo', rotulo: 'Título', tipo: 'texto', obrigatorio: true },
-      { nome: 'tag', rotulo: 'Tag', tipo: 'texto', obrigatorio: true, ajuda: 'Ex.: Web, Sistema, Aplicativo.' },
-      { nome: 'texto', rotulo: 'Descrição', tipo: 'textarea', obrigatorio: true },
+      { nome: 'tag', rotulo: 'Tag', tipo: 'texto', obrigatorio: true, ajuda: 'Ex.: Web, Sistema, Aplicativo, Infográfico interativo.' },
+      { nome: 'subtitulo', rotulo: 'Subtítulo', tipo: 'texto', ajuda: 'Opcional. Linha abaixo do título, ex.: Tecnologias cuidativo-educacionais em saúde.' },
+      { nome: 'autores', rotulo: 'Autores', tipo: 'lista', placeholder: 'Nome completo', ajuda: 'Um nome por linha, só o nome.' },
+      {
+        nome: 'orientadores',
+        rotulo: 'Orientação',
+        tipo: 'lista',
+        placeholder: 'Nome completo',
+        sugerirEquipe: true,
+        ajuda: 'Só o nome, sem escrever "Orientador:". Os nomes da equipe aparecem como sugestão.',
+      },
+      {
+        nome: 'texto',
+        rotulo: 'Sobre a tecnologia',
+        tipo: 'textarea',
+        obrigatorio: true,
+        ajuda: 'Aparece também nos cartões. Deixe uma linha em branco entre os parágrafos. Autores e orientação têm campos próprios.',
+      },
+      { nome: 'eixoTematico', rotulo: 'Eixo temático', tipo: 'texto', ajuda: 'Opcional. Ex.: Saúde das pessoas trans.' },
+      { nome: 'publicoAlvo', rotulo: 'Público-alvo', tipo: 'texto', ajuda: 'Opcional. Ex.: Profissionais de saúde.' },
+      { nome: 'formato', rotulo: 'Formato', tipo: 'texto', ajuda: 'Opcional. Ex.: Tecnologia digital interativa.' },
+      { nome: 'ambiente', rotulo: 'Ambiente de aplicação', tipo: 'texto', ajuda: 'Opcional. Ex.: Atenção hospitalar.' },
       { nome: 'url', rotulo: 'Link da tecnologia', tipo: 'url' },
       { nome: 'tipo', rotulo: 'Tipo de link', tipo: 'select', opcoes: ['site', 'video'], obrigatorio: true },
       { nome: 'imagemUrl', rotulo: 'Imagem', tipo: 'imagem', obrigatorio: true, proporcao: 16 / 9 },

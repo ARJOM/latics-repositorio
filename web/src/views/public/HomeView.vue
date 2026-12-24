@@ -24,10 +24,10 @@ import { useScroller } from '@/composables/useScroller'
 import { useConfig, useLista } from '@/composables/useConteudo'
 import { sitePadrao } from '@/services/padroes'
 import { proporcaoImagem } from '@/admin/secoes'
+import { paragrafos } from '@/utils/format'
 
 const site = useConfig('site', sitePadrao)
-// Cada bloco separado por linha em branco vira um parágrafo.
-const quemSomos = computed(() => site.value.quemSomosTexto.split(/\n\s*\n/).filter((p) => p.trim()))
+const quemSomos = computed(() => paragrafos(site.value.quemSomosTexto))
 const { itens: areas } = useLista('areas')
 const { itens: tecnologias } = useLista('tecnologias')
 const { itens: equipe } = useLista('equipe')
