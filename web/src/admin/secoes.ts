@@ -59,6 +59,10 @@ export interface Secao {
   paginada?: boolean
 }
 
+/** Ajuda dos campos `markdown` (o botão está em CampoMarkdown.vue). */
+const ajudaMarkdown =
+  'Para pôr uma foto no meio do texto, clique no lugar dela e use "Inserir imagem". Aceita Markdown: **negrito**, *itálico*, ## títulos, listas e [links](https://…).'
+
 export const categoriasArtigo = [
   'Artigo original',
   'Revisão',
@@ -171,7 +175,7 @@ export const secoes: Record<string, Secao> = {
       { nome: 'autor', rotulo: 'Autor', tipo: 'texto', obrigatorio: true },
       { nome: 'data', rotulo: 'Data', tipo: 'data', obrigatorio: true },
       { nome: 'resumo', rotulo: 'Resumo', tipo: 'textarea', obrigatorio: true },
-      { nome: 'conteudo', rotulo: 'Conteúdo', tipo: 'markdown', ajuda: 'Aceita Markdown: **negrito**, *itálico*, ## títulos, listas e [links](https://…).' },
+      { nome: 'conteudo', rotulo: 'Conteúdo', tipo: 'markdown', ajuda: ajudaMarkdown },
     ],
   },
   noticias: {
@@ -188,7 +192,7 @@ export const secoes: Record<string, Secao> = {
       { nome: 'autor', rotulo: 'Autor', tipo: 'texto', obrigatorio: true, ajuda: 'Pessoa ou equipe, ex.: Equipe LATICS.' },
       { nome: 'resumo', rotulo: 'Resumo', tipo: 'textarea', obrigatorio: true, ajuda: 'Aparece no cartão da lista e no topo da notícia.' },
       { nome: 'imagemUrl', rotulo: 'Imagem de capa', tipo: 'imagem', proporcao: 16 / 9 },
-      { nome: 'conteudo', rotulo: 'Conteúdo', tipo: 'markdown', ajuda: 'Aceita Markdown: **negrito**, *itálico*, ## títulos, listas, [links](https://…) e imagens.' },
+      { nome: 'conteudo', rotulo: 'Conteúdo', tipo: 'markdown', ajuda: ajudaMarkdown },
     ],
   },
   videos: {
@@ -223,7 +227,7 @@ export const secoes: Record<string, Secao> = {
         ajuda: 'Um nome por linha; adicione quantos forem necessários.',
       },
       { nome: 'imagemUrl', rotulo: 'Imagem', tipo: 'imagem', proporcao: 3 / 2, ajuda: 'Aparece no cartão do programa e no topo da página dele.' },
-      { nome: 'descricao', rotulo: 'Descrição', tipo: 'markdown', obrigatorio: true, ajuda: 'Aceita Markdown: **negrito**, *itálico*, ## títulos, listas e [links](https://…). O cartão mostra o começo.' },
+      { nome: 'descricao', rotulo: 'Descrição', tipo: 'markdown', obrigatorio: true, ajuda: `${ajudaMarkdown} O cartão mostra o começo.` },
       { nome: 'indicadores', rotulo: 'Indicadores', tipo: 'indicadores', ajuda: 'Números de destaque do programa, como "+40 ações".' },
       { nome: 'galeria', rotulo: 'Galeria de fotos', tipo: 'galeria', ajuda: 'Fotos exibidas na página do programa. Use as setas para mudar a ordem.' },
     ],
@@ -248,7 +252,7 @@ export const secoes: Record<string, Secao> = {
         ajuda: 'A ação aparece também na página do programa escolhido.',
       },
       { nome: 'imagemUrl', rotulo: 'Imagem de capa', tipo: 'imagem', proporcao: 3 / 2, ajuda: 'Aparece na lista de ações e no topo da página da ação.' },
-      { nome: 'descricao', rotulo: 'Descrição', tipo: 'markdown', ajuda: 'Texto da página da ação. Aceita Markdown: **negrito**, *itálico*, ## títulos, listas e [links](https://…).' },
+      { nome: 'descricao', rotulo: 'Descrição', tipo: 'markdown', ajuda: `Texto da página da ação. ${ajudaMarkdown}` },
       { nome: 'galeria', rotulo: 'Galeria de fotos', tipo: 'galeria', ajuda: 'Fotos exibidas na página da ação. Use as setas para mudar a ordem.' },
     ],
   },
@@ -302,7 +306,7 @@ export const configs: Record<string, SecaoConfig> = {
         nome: 'quemSomosPagina',
         rotulo: 'Texto da página "Quem somos"',
         tipo: 'markdown',
-        ajuda: 'Opcional. Preenchido, a Home ganha o botão "Saiba mais", que abre uma página com este texto. Aceita Markdown: **negrito**, *itálico*, ## títulos, listas e [links](https://…).',
+        ajuda: `Opcional. Preenchido, a Home ganha o botão "Saiba mais", que abre uma página com este texto. ${ajudaMarkdown}`,
       },
       {
         nome: 'heroImagemUrl',

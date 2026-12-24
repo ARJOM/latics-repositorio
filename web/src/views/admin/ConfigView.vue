@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { CheckCircle2 } from 'lucide-vue-next'
 import CampoFormulario from '@/components/admin/CampoFormulario.vue'
@@ -16,6 +16,9 @@ const cfg = computed(() => configs[route.meta.config as string]!)
 const dados = ref<Record<string, unknown>>({})
 const carregando = ref(true)
 const salvando = ref(false)
+// Campos com imagem sendo enviada: salvar antes do fim perderia a imagem.
+const enviando = reactive(new Set<string>())
+const marcarEnvio = (campo: string, ativo: boolean) => (ativo ? enviando.add(campo) : enviando.delete(campo))
 const erro = ref('')
 const salvo = ref(false)
 
@@ -38,6 +41,7 @@ watch(
 watch(dados, () => (salvo.value = false), { deep: true })
 
 async function salvar() {
+  if (enviando.size) return
   salvando.value = true
   erro.value = ''
   try {
@@ -62,17 +66,17 @@ async function salvar() {
   </div>
 
   <form v-else class="mt-6 space-y-5 rounded-3xl border border-border bg-card p-6 shadow-soft md:p-8" @submit.prevent="salvar">
-    <CampoFormulario v-for="c in cfg.campos" :key="c.nome" v-model="dados[c.nome]" :campo="c" :pasta="`config-${cfg.doc}`" />
+    <CampoFormulario v-for="c in cfg.campos" :key="c.nome" v-model="dados[c.nome]" :campo="c" :pasta="`config-${cfg.doc}`" @enviando="marcarEnvio(c.nome, $event)" />
 
     <p v-if="erro" class="rounded-xl bg-destructive/10 px-4 py-2.5 text-sm text-destructive" role="alert">{{ erro }}</p>
 
     <div class="flex items-center gap-4 pt-2">
       <button
         type="submit"
-        :disabled="salvando"
+        :disabled="salvando || enviando.size > 0"
         class="rounded-full bg-primary px-6 py-2.5 font-semibold text-primary-foreground shadow-lift transition hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-60"
       >
-        {{ salvando ? 'Salvando…' : 'Salvar' }}
+        {{ salvando ? 'Salvando…' : enviando.size ? 'Enviando imagem…' : 'Salvar' }}
       </button>
       <span v-if="salvo" class="inline-flex items-center gap-1.5 text-sm font-medium text-accent" role="status">
         <CheckCircle2 :size="18" /> Alterações salvas
