@@ -18,13 +18,14 @@ import {
   type QueryConstraint,
   type QueryDocumentSnapshot,
 } from 'firebase/firestore/lite'
-import { getDownloadURL, getStorage, ref as storageRef, uploadBytes } from 'firebase/storage'
-import { app, db } from '@/firebase'
+import { connectStorageEmulator, getDownloadURL, getStorage, ref as storageRef, uploadBytes } from 'firebase/storage'
+import { app, db, usarEmuladores } from '@/firebase'
 import type { NomeColecao } from './conteudo'
 import { palavrasBusca } from '@/utils/busca'
 import type { Perfil } from '@/stores/session'
 
 const storage = getStorage(app)
+if (usarEmuladores) connectStorageEmulator(storage, '127.0.0.1', 9199)
 
 export type Registro = Record<string, unknown> & { id: string; active: boolean; ordem?: number }
 
@@ -76,9 +77,10 @@ export async function obter(colecao: NomeColecao, id: string) {
   return snap.exists() ? ({ id: snap.id, ...paraDate(snap.data()) } as Registro) : null
 }
 
-// Textos guardam as palavras do título para a busca do site.
+// Coleções buscadas por título guardam as palavras do título (artigos ainda buscam no navegador, mas já gravam).
+const comPalavras: NomeColecao[] = ['textos', 'noticias', 'artigos']
 const comIndice = (colecao: NomeColecao, dados: Record<string, unknown>) =>
-  colecao === 'textos' && typeof dados.titulo === 'string' ? { ...dados, palavras: palavrasBusca(dados.titulo) } : dados
+  comPalavras.includes(colecao) && typeof dados.titulo === 'string' ? { ...dados, palavras: palavrasBusca(dados.titulo) } : dados
 
 export async function criar(colecao: NomeColecao, dados: Record<string, unknown>, ordem: number) {
   const ref = await addDoc(collection(db, colecao), {
@@ -111,6 +113,9 @@ export async function obterConfigBruta(nome: string) {
 export async function salvarConfig(nome: string, dados: Record<string, unknown>) {
   await setDoc(doc(db, 'config', nome), { ...dados, updatedAt: serverTimestamp() }, { merge: true })
 }
+
+/** Limite de upload; precisa bater com storage.rules. */
+export const TAMANHO_MAX_IMAGEM = 5 * 1024 * 1024
 
 /** Envia uma imagem para imagens/{pasta}/ e devolve a URL pública. */
 export async function enviarImagem(arquivo: File, pasta: string) {

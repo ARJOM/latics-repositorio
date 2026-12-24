@@ -24,6 +24,8 @@ import type {
   ConfigSite,
   Membro,
   Tecnologia,
+  Noticia,
+  ProgramaExtensao,
   Texto,
   Video,
 } from '@/types'
@@ -33,8 +35,10 @@ export interface Colecoes {
   tecnologias: Tecnologia
   equipe: Membro
   textos: Texto
+  noticias: Noticia
   videos: Video
   artigos: Artigo
+  programasExtensao: ProgramaExtensao
   acoesExtensao: AcaoExtensao
 }
 
@@ -53,6 +57,8 @@ const ordenacao: Record<NomeColecao, [campo: string, direcao: 'asc' | 'desc']> =
   equipe: ['ordem', 'asc'],
   videos: ['ordem', 'asc'],
   textos: ['data', 'desc'],
+  noticias: ['data', 'desc'],
+  programasExtensao: ['ordem', 'asc'],
   acoesExtensao: ['data', 'desc'],
   artigos: ['ano', 'desc'],
 }
@@ -91,17 +97,18 @@ export async function obterAtivo<K extends NomeColecao>(nome: K, id: string): Pr
   }
 }
 
-export interface PaginaTextos {
-  itens: Texto[]
-  /** Último documento da página, para buscar a próxima; null quando não há mais. */
-  cursor: QueryDocumentSnapshot | null
-}
+/** Coleções com campo `data` e índice de busca `palavras`, listadas em páginas direto do Firestore. */
+export type ColecaoDatada = 'textos' | 'noticias'
 
 /**
- * Textos publicados, do mais recente ao mais antigo, em páginas.
+ * Documentos publicados, do mais recente ao mais antigo, em páginas.
  * `termo` busca uma palavra do título (a mais longa digitada; as demais filtram no navegador).
+ * `cursor` é o último documento da página anterior; volta null quando não há mais.
  */
-export async function listarTextos(opcoes: { ano?: number; termo?: string; cursor?: QueryDocumentSnapshot | null; tamanho?: number }) {
+export async function listarPorData<K extends ColecaoDatada>(
+  colecao: K,
+  opcoes: { ano?: number; termo?: string; cursor?: QueryDocumentSnapshot | null; tamanho?: number },
+) {
   const tamanho = opcoes.tamanho ?? 12
   const palavras = palavrasBusca(opcoes.termo ?? '').sort((a, b) => b.length - a.length)
   const filtros: QueryConstraint[] = [where('active', '==', true)]
@@ -114,10 +121,10 @@ export async function listarTextos(opcoes: { ano?: number; termo?: string; curso
   if (opcoes.cursor) filtros.push(startAfter(opcoes.cursor))
   filtros.push(limit(tamanho))
 
-  const snap = await getDocs(query(collection(db, 'textos'), ...filtros))
+  const snap = await getDocs(query(collection(db, colecao), ...filtros))
   const resto = palavras.slice(1)
   const itens = snap.docs
-    .map((d) => converter<Texto & { palavras?: string[] }>(d.id, d.data()))
+    .map((d) => converter<Colecoes[K] & { palavras?: string[] }>(d.id, d.data()))
     .filter((t) => resto.every((p) => t.palavras?.some((x) => x.startsWith(p))))
-  return { itens, cursor: snap.docs.length === tamanho ? snap.docs.at(-1)! : null } satisfies PaginaTextos
+  return { itens: itens as Colecoes[K][], cursor: snap.docs.length === tamanho ? snap.docs.at(-1)! : null }
 }

@@ -7,6 +7,7 @@ import Logo from './Logo.vue'
 const links = [
   { to: '/', label: 'Início' },
   { to: '/textos-autorais', label: 'Textos Autorais' },
+  { to: '/noticias', label: 'Notícias' },
   { to: '/tecnologias', label: 'Tecnologias' },
   { to: '/videos', label: 'Vídeos' },
   { to: '/extensao', label: 'Extensão' },
@@ -23,13 +24,13 @@ const open = ref(false)
         <Logo />
       </RouterLink>
 
-      <nav class="hidden items-center gap-1 lg:flex" aria-label="Principal">
+      <nav class="hidden items-center gap-1 xl:flex" aria-label="Principal">
         <RouterLink v-for="l in links" :key="l.to" :to="l.to" custom v-slot="{ href, navigate, isExactActive }">
           <a
             :href="href"
             @click="navigate"
             :class="[
-              'rounded-full px-3.5 py-2 text-sm font-medium transition-colors hover:bg-secondary hover:text-foreground',
+              'rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground',
               isExactActive ? 'bg-secondary text-primary' : 'text-muted-foreground',
             ]"
           >
@@ -39,7 +40,7 @@ const open = ref(false)
       </nav>
 
       <button
-        class="grid h-10 w-10 place-items-center rounded-xl border border-border lg:hidden"
+        class="grid h-10 w-10 place-items-center rounded-xl border border-border xl:hidden"
         :aria-label="open ? 'Fechar menu' : 'Abrir menu'"
         :aria-expanded="open"
         @click="open = !open"
@@ -49,7 +50,7 @@ const open = ref(false)
       </button>
     </div>
 
-    <nav v-if="open" class="border-t border-border bg-background px-4 py-3 lg:hidden" aria-label="Principal">
+    <nav v-if="open" class="border-t border-border bg-background px-4 py-3 xl:hidden" aria-label="Principal">
       <RouterLink v-for="l in links" :key="l.to" :to="l.to" custom v-slot="{ href, navigate, isExactActive }">
         <a
           :href="href"

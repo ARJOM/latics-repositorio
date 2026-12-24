@@ -2,7 +2,7 @@
 // Auth e o Firestore completo (stores/session.ts) e Storage (services/admin.ts) ficam nos módulos do painel,
 // carregados sob demanda.
 import { initializeApp } from 'firebase/app'
-import { getFirestore } from 'firebase/firestore/lite'
+import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore/lite'
 
 export const app = initializeApp({
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -14,3 +14,7 @@ export const app = initializeApp({
 })
 
 export const db = getFirestore(app)
+
+/** Desenvolvimento contra os emuladores (VITE_EMULADORES=true), sem tocar o projeto real. */
+export const usarEmuladores = import.meta.env.DEV && import.meta.env.VITE_EMULADORES === 'true'
+if (usarEmuladores) connectFirestoreEmulator(db, '127.0.0.1', 8080)

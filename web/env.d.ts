@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_APP_ID: string
   /** 'true' liga a contagem de visualizações (services/estatisticas.ts). */
   readonly VITE_ESTATISTICAS?: string
+  /** 'true' conecta Auth, Firestore e Storage aos emuladores locais (npm run emuladores). */
+  readonly VITE_EMULADORES?: string
 }
 
 interface ImportMeta {

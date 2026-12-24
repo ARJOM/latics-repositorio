@@ -8,7 +8,7 @@ service cloud.firestore {
     function isEditor() { return hasProfile() && profile().active == true && profile().role in ['admin', 'editor']; }
     function changes()  { return request.resource.data.diff(resource.data).affectedKeys(); }
     function conteudo() {
-      return ['areas', 'tecnologias', 'equipe', 'textos', 'videos', 'acoesExtensao', 'artigos'];
+      return ['areas', 'tecnologias', 'equipe', 'textos', 'noticias', 'videos', 'programasExtensao', 'acoesExtensao', 'artigos'];
     }
 
     match /users/{uid} {
@@ -32,9 +32,9 @@ service cloud.firestore {
       function publicado() { return get(/databases/$(db)/documents/$(colecao)/$(id)).data.active == true; }
       function soTotal()   { return request.resource.data.keys().hasOnly(['total']); }
       allow read:   if isEditor();
-      allow create: if colecao in ['textos', 'tecnologias', 'videos', 'artigos'] && publicado()
+      allow create: if colecao in ['textos', 'noticias', 'tecnologias', 'videos', 'artigos'] && publicado()
                     && soTotal() && request.resource.data.total == 1;
-      allow update: if colecao in ['textos', 'tecnologias', 'videos', 'artigos'] && publicado()
+      allow update: if colecao in ['textos', 'noticias', 'tecnologias', 'videos', 'artigos'] && publicado()
                     && soTotal() && request.resource.data.total == resource.data.total + 1;
       allow delete: if false;
     }

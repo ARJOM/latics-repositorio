@@ -13,6 +13,9 @@
     "promover": "tsx scripts/promover.ts",
     "importar-blog": "tsx scripts/importar-blog.ts",
     "paginas": "tsx scripts/gerar-paginas.ts",
+    "migrar-programa": "tsx scripts/migrar-programa-extensao.ts",
+    "emuladores": "firebase emulators:start --project demo-latics --only auth,firestore,storage",
+    "test:regras": "firebase emulators:exec --project demo-latics --only auth,firestore,storage \"tsx scripts/testar-regras.ts\"",
     "deploy": "npm run build && npm run paginas && firebase deploy --only hosting --project repositorio-latics"
   },
   "dependencies": {

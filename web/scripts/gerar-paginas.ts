@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { Timestamp } from 'firebase-admin/firestore'
 import { db } from './admin'
+import { textoPlano } from '../src/utils/format'
 import { absoluta, encurtar, IMAGEM_PADRAO, paginas, primeiraImagem, SITE_URL, type Seo } from '../src/seo'
 
 const dist = join(import.meta.dirname, '..', 'dist')
@@ -69,12 +70,66 @@ async function main() {
     sitemap.push({ caminho: `/textos-autorais/${d.id}`, modificado: (t.updatedAt as Timestamp | undefined)?.toDate() ?? data })
   }
 
+  const noticias = await db.collection('noticias').where('active', '==', true).get()
+  for (const d of noticias.docs) {
+    if (!idValido(d.id)) continue
+    const n = d.data()
+    const data = (n.data as Timestamp).toDate()
+    gravar(
+      `/noticias/${d.id}`,
+      { titulo: `${n.titulo} — LATICS`, descricao: n.resumo || n.titulo, imagem: n.imagemUrl || primeiraImagem(n.conteudo), tipo: 'article' },
+      bloco(n.titulo, n.resumo ?? '', `${n.autor} · ${mesAno(data)}`),
+    )
+    sitemap.push({ caminho: `/noticias/${d.id}`, modificado: (n.updatedAt as Timestamp | undefined)?.toDate() ?? data })
+  }
+
   const tecnologias = await db.collection('tecnologias').where('active', '==', true).get()
   for (const d of tecnologias.docs) {
     if (!idValido(d.id)) continue
     const t = d.data()
     gravar(`/tecnologias/${d.id}`, { titulo: `${t.titulo} — LATICS`, descricao: t.texto, imagem: t.imagemUrl }, bloco(t.titulo, t.texto))
     sitemap.push({ caminho: `/tecnologias/${d.id}`, modificado: (t.updatedAt as Timestamp | undefined)?.toDate() })
+  }
+
+  const artigos = await db.collection('artigos').where('active', '==', true).get()
+  for (const d of artigos.docs) {
+    if (!idValido(d.id)) continue
+    const a = d.data()
+    const referencia = `${a.autores}. ${a.periodico}, ${a.ano}.`
+    gravar(
+      `/artigos/${d.id}`,
+      { titulo: `${a.titulo} — LATICS`, descricao: a.resumo || referencia, tipo: 'article' },
+      bloco(a.titulo, referencia, a.resumo ?? ''),
+    )
+    sitemap.push({ caminho: `/artigos/${d.id}`, modificado: (a.updatedAt as Timestamp | undefined)?.toDate() })
+  }
+
+  const programas = await db.collection('programasExtensao').where('active', '==', true).get()
+  for (const d of programas.docs) {
+    if (!idValido(d.id)) continue
+    const p = d.data()
+    const descricao = textoPlano(p.descricao) || p.titulo
+    const coordenacao = Array.isArray(p.coordenadores) && p.coordenadores.length ? `Coordenação: ${p.coordenadores.join(', ')}` : ''
+    gravar(
+      `/extensao/programas/${d.id}`,
+      { titulo: `${p.titulo} — LATICS`, descricao, imagem: p.imagemUrl || p.galeria?.[0] },
+      bloco(p.titulo, coordenacao, descricao),
+    )
+    sitemap.push({ caminho: `/extensao/programas/${d.id}`, modificado: (p.updatedAt as Timestamp | undefined)?.toDate() })
+  }
+
+  const acoes = await db.collection('acoesExtensao').where('active', '==', true).get()
+  for (const d of acoes.docs) {
+    if (!idValido(d.id)) continue
+    const a = d.data()
+    const data = (a.data as Timestamp).toDate()
+    const descricao = textoPlano(a.descricao) || `Ação de extensão do LATICS em ${a.local}, ${mesAno(data)}.`
+    gravar(
+      `/extensao/${d.id}`,
+      { titulo: `${a.titulo} — LATICS`, descricao, imagem: a.imagemUrl || a.galeria?.[0], tipo: 'article' },
+      bloco(a.titulo, `${a.local} · ${mesAno(data)}`, descricao),
+    )
+    sitemap.push({ caminho: `/extensao/${d.id}`, modificado: (a.updatedAt as Timestamp | undefined)?.toDate() ?? data })
   }
 
   writeFileSync(
@@ -90,7 +145,7 @@ async function main() {
   )
   writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nDisallow: /admin\n\nSitemap: ${SITE_URL}/sitemap.xml\n`)
 
-  console.log(`${sitemap.length} páginas no sitemap (${textos.size} textos, ${tecnologias.size} tecnologias)`)
+  console.log(`${sitemap.length} páginas no sitemap (${textos.size} textos, ${noticias.size} notícias, ${tecnologias.size} tecnologias, ${artigos.size} artigos, ${programas.size} programas, ${acoes.size} ações de extensão)`)
 }
 
 main().catch((e) => {

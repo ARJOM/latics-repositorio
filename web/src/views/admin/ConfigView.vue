@@ -3,11 +3,14 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { CheckCircle2 } from 'lucide-vue-next'
 import CampoFormulario from '@/components/admin/CampoFormulario.vue'
-import { configs } from '@/admin/secoes'
+import { configs, valorVazio } from '@/admin/secoes'
+import { contatoPadrao, extensaoPadrao, sitePadrao } from '@/services/padroes'
 import { obterConfigBruta, salvarConfig } from '@/services/admin'
 import { mensagemErro } from '@/utils/erros'
 
 const route = useRoute()
+// Campos ainda não salvos mostram o mesmo valor padrão que o site exibe.
+const padroes: Record<string, object> = { site: sitePadrao, contato: contatoPadrao, extensao: extensaoPadrao }
 const cfg = computed(() => configs[route.meta.config as string]!)
 
 const dados = ref<Record<string, unknown>>({})
@@ -23,7 +26,7 @@ watch(
     erro.value = ''
     try {
       const r = await obterConfigBruta(cfg.value.doc)
-      dados.value = Object.fromEntries(cfg.value.campos.map((c) => [c.nome, r[c.nome] ?? null]))
+      dados.value = Object.fromEntries(cfg.value.campos.map((c) => [c.nome, r[c.nome] ?? (padroes[cfg.value.doc] as Record<string, unknown> | undefined)?.[c.nome] ?? valorVazio(c)]))
     } catch (e) {
       erro.value = mensagemErro(e)
     } finally {

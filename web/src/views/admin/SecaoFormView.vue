@@ -3,9 +3,10 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ArrowLeft } from 'lucide-vue-next'
 import CampoFormulario from '@/components/admin/CampoFormulario.vue'
-import { secoes } from '@/admin/secoes'
+import { secoes, valorVazio } from '@/admin/secoes'
 import { atualizar, criar, listarTodos, obter } from '@/services/admin'
 import { mensagemErro } from '@/utils/erros'
+import { linkExterno } from '@/utils/format'
 
 const route = useRoute()
 const router = useRouter()
@@ -29,11 +30,15 @@ watch(
       if (id.value) {
         const r = await obter(secao.value.colecao, id.value)
         if (!r) naoEncontrado.value = true
-        else dados.value = Object.fromEntries(secao.value.campos.map((c) => [c.nome, r[c.nome] ?? null]))
+        // Links guardados como marcador ("#") abririam o formulário inválido: viram campo vazio.
+        else
+          dados.value = Object.fromEntries(
+            secao.value.campos.map((c) => [c.nome, c.tipo === 'url' && r[c.nome] && !linkExterno(r[c.nome] as string) ? '' : (r[c.nome] ?? valorVazio(c))]),
+          )
       } else {
         // Valores iniciais: primeira opção dos selects obrigatórios.
         dados.value = Object.fromEntries(
-          secao.value.campos.map((c) => [c.nome, c.tipo === 'select' && c.obrigatorio ? c.opcoes![0] : null]),
+          secao.value.campos.map((c) => [c.nome, c.tipo === 'select' && c.obrigatorio ? c.opcoes![0] : valorVazio(c)]),
         )
       }
     } catch (e) {
@@ -46,8 +51,13 @@ watch(
 )
 
 // Campos vazios são gravados como string vazia (texto) ou removidos do formulário (null → '').
-const limpar = () =>
-  Object.fromEntries(Object.entries(dados.value).map(([k, v]) => [k, typeof v === 'string' ? v.trim() : (v ?? '')]))
+// Listas de textos (nomes, URLs da galeria) perdem espaços e itens vazios.
+const limparValor = (v: unknown) => {
+  if (typeof v === 'string') return v.trim()
+  if (Array.isArray(v) && v.every((x) => typeof x === 'string')) return v.map((x) => x.trim()).filter(Boolean)
+  return v ?? ''
+}
+const limpar = () => Object.fromEntries(Object.entries(dados.value).map(([k, v]) => [k, limparValor(v)]))
 
 async function salvar() {
   salvando.value = true

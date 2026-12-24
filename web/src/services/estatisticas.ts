@@ -1,11 +1,11 @@
-// Contagem de visualizações: textos e tecnologias abertos, vídeos assistidos e artigos acessados.
+// Contagem de visualizações: textos, notícias e tecnologias abertos, vídeos assistidos e artigos acessados.
 // Cada item tem um contador em estatisticas/{colecao}/itens/{id} ({ total }), somado no máximo uma vez
 // por sessão do navegador. As Security Rules só aceitam +1 em itens publicados; a leitura é só para editores.
 // Desligada até o lançamento: liga com VITE_ESTATISTICAS=true em web/.env (e um novo deploy).
 import { doc, increment, setDoc } from 'firebase/firestore/lite'
 import { db } from '@/firebase'
 
-export type Contavel = 'textos' | 'tecnologias' | 'videos' | 'artigos'
+export type Contavel = 'textos' | 'noticias' | 'tecnologias' | 'videos' | 'artigos'
 
 const ativa = import.meta.env.VITE_ESTATISTICAS === 'true'
 

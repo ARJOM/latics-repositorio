@@ -7,6 +7,8 @@ export interface Area {
   texto: string
   icone: string
   imagemUrl?: string
+  /** Página do site aberta ao clicar no card da Home (ex.: /extensao). */
+  link?: string
 }
 
 export interface Tecnologia {
@@ -24,6 +26,9 @@ export interface Membro {
   nome: string
   papel: string
   fotoUrl?: string
+  /** Currículo Lattes: o cartão inteiro abre este link. */
+  lattesUrl?: string
+  orcidUrl?: string
 }
 
 export interface Texto {
@@ -36,6 +41,17 @@ export interface Texto {
   conteudo?: string
   /** Endereço do post original, para textos importados do blog. */
   blogUrl?: string
+}
+
+export interface Noticia {
+  id: string
+  titulo: string
+  autor: string
+  data: Date
+  resumo: string
+  /** Markdown. */
+  conteudo?: string
+  imagemUrl?: string
 }
 
 export interface Video {
@@ -53,6 +69,20 @@ export interface Artigo {
   periodico: string
   ano: number
   link: string
+  categoria?: string
+  resumo?: string
+}
+
+export interface ProgramaExtensao {
+  id: string
+  titulo: string
+  /** Orientadores/coordenadores (um ou mais). */
+  coordenadores?: string[]
+  /** Markdown. */
+  descricao: string
+  imagemUrl?: string
+  galeria?: string[]
+  indicadores?: { valor: string; rotulo: string }[]
 }
 
 export interface AcaoExtensao {
@@ -60,6 +90,12 @@ export interface AcaoExtensao {
   titulo: string
   local: string
   data: Date
+  /** Programa ao qual a ação pertence; vazio = ação avulsa. */
+  programaId?: string
+  /** Markdown exibido na página da ação. */
+  descricao?: string
+  imagemUrl?: string
+  galeria?: string[]
 }
 
 export interface ConfigSite {
@@ -68,6 +104,9 @@ export interface ConfigSite {
   heroSubtitulo: string
   quemSomosTitulo: string
   quemSomosTexto: string
+  /** Imagens opcionais; vazias, a Home usa as imagens fixas do código. */
+  heroImagemUrl: string
+  quemSomosImagemUrl: string
 }
 
 export interface ConfigContato {
@@ -79,8 +118,13 @@ export interface ConfigContato {
 }
 
 export interface ConfigExtensao {
-  programa: string
-  descricao: string
-  imagemUrl: string
-  indicadores: { valor: string; rotulo: string }[]
+  /** Texto abaixo do título da página Extensão. */
+  subtitulo: string
+  // Programa único de antes da coleção programasExtensao. Só é exibido enquanto não houver programa
+  // publicado; scripts/migrar-programa-extensao.ts copia estes campos para um programa.
+  programa?: string
+  descricao?: string
+  imagemUrl?: string
+  galeria?: string[]
+  indicadores?: { valor: string; rotulo: string }[]
 }

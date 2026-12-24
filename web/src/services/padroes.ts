@@ -7,6 +7,8 @@ export const sitePadrao: ConfigSite = {
   heroSubtitulo: 'Um Laboratório de Tecnologias de Informação e Comunicação em Saúde.',
   quemSomosTitulo: 'Pesquisa e tecnologia a serviço da saúde',
   quemSomosTexto: '',
+  heroImagemUrl: '',
+  quemSomosImagemUrl: '',
 }
 
 export const contatoPadrao: ConfigContato = {
@@ -18,8 +20,5 @@ export const contatoPadrao: ConfigContato = {
 }
 
 export const extensaoPadrao: ConfigExtensao = {
-  programa: '',
-  descricao: '',
-  imagemUrl: '',
-  indicadores: [],
+  subtitulo: 'Promovendo a integração entre universidade e sociedade por meio de educação, saúde e cuidado.',
 }

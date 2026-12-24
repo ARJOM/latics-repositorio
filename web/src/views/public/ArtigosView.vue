@@ -1,40 +1,51 @@
 <script setup lang="ts">
-import { ExternalLink, FileText } from 'lucide-vue-next'
-import PageHeader from '@/components/site/PageHeader.vue'
-import EstadoLista from '@/components/site/EstadoLista.vue'
-import { useLista } from '@/composables/useConteudo'
-import { registrarVisualizacao } from '@/services/estatisticas'
+import { ref } from 'vue'
+import BotaoAcessarArtigo from '@/components/site/BotaoAcessarArtigo.vue'
+import ContentCard from '@/components/site/ContentCard.vue'
+import ContentListPage from '@/components/site/ContentListPage.vue'
+import { paginarNoNavegador, useContentFilters } from '@/composables/useContentFilters'
+import { listarAtivos } from '@/services/conteudo'
+import { linkExterno } from '@/utils/format'
 
-const { itens: artigos, carregando, erro } = useLista('artigos')
+// Poucos artigos: carrega todos uma vez e busca/filtra/pagina no navegador. O filtro de ano só
+// oferece anos que têm artigos.
+const anos = ref<number[]>([])
+const filtros = useContentFilters(
+  paginarNoNavegador(
+    async () => {
+      const artigos = await listarAtivos('artigos')
+      anos.value = [...new Set(artigos.map((a) => a.ano))].sort((a, b) => b - a)
+      return artigos
+    },
+    { titulo: (a) => a.titulo, ano: (a) => a.ano },
+  ),
+  'artigos',
+)
 </script>
 
 <template>
-  <PageHeader
+  <ContentListPage
     eyebrow="Artigos acadêmicos"
     title="Produção científica"
     description="Artigos publicados pela equipe em periódicos nacionais e internacionais."
-  />
-  <EstadoLista :carregando :erro :vazio="!artigos.length">
-  <div class="mx-auto max-w-4xl divide-y divide-border px-4 py-12">
-    <article v-for="a in artigos" :key="a.id" class="group flex gap-5 py-6">
-      <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
-        <FileText :size="22" />
-      </span>
-      <div class="flex-1">
-        <h2 class="leading-snug font-bold">{{ a.titulo }}</h2>
-        <p class="mt-1 text-sm text-muted-foreground">{{ a.autores }} · <em>{{ a.periodico }}</em> · {{ a.ano }}</p>
-      </div>
-      <a
-        :href="a.link"
-        target="_blank"
-        rel="noopener"
-        aria-label="Abrir artigo"
-        class="self-center text-muted-foreground transition hover:text-primary"
-        @click="registrarVisualizacao('artigos', a.id)"
+    exemplo-busca="hanseníase"
+    :anos
+    :filtros
+  >
+    <template #card="{ item: a }">
+      <ContentCard
+        :to="`/artigos/${a.id}`"
+        :titulo="a.titulo"
+        :tag="a.categoria"
+        :data="String(a.ano)"
+        :subtitulo="a.periodico"
+        :resumo="a.resumo"
+        :rodape="a.autores"
       >
-        <ExternalLink :size="18" />
-      </a>
-    </article>
-  </div>
-  </EstadoLista>
+        <template v-if="linkExterno(a.link)" #acao>
+          <BotaoAcessarArtigo :id="a.id" :titulo="a.titulo" :link="a.link" />
+        </template>
+      </ContentCard>
+    </template>
+  </ContentListPage>
 </template>
