@@ -19,6 +19,10 @@ export const paginas: Record<string, Seo> = {
     descricao:
       'Laboratório de Tecnologias de Informação e Comunicação em Saúde (UFCG/UFFS): pesquisa, tecnologias, extensão e educação em saúde.',
   },
+  '/quem-somos': {
+    titulo: 'Quem somos — LATICS',
+    descricao: 'Conheça o LATICS, laboratório de pesquisa em tecnologias de informação e comunicação em saúde da UFCG e da UFFS.',
+  },
   '/textos-autorais': {
     titulo: 'Divulgação científica — LATICS',
     descricao:

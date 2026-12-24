@@ -291,13 +291,19 @@ export const configs: Record<string, SecaoConfig> = {
   home: {
     doc: 'site',
     titulo: 'Conteúdo da Home',
-    descricao: 'Textos e imagens do topo e da seção "Quem somos".',
+    descricao: 'Textos e imagens do topo, da seção "Quem somos" e da página que ela abre.',
     campos: [
       { nome: 'heroSelo', rotulo: 'Selo acima do título', tipo: 'texto' },
       { nome: 'heroTitulo', rotulo: 'Título (antes de "LATICS")', tipo: 'texto', obrigatorio: true },
       { nome: 'heroSubtitulo', rotulo: 'Subtítulo', tipo: 'textarea' },
       { nome: 'quemSomosTitulo', rotulo: 'Título de "Quem somos"', tipo: 'texto', obrigatorio: true },
       { nome: 'quemSomosTexto', rotulo: 'Texto de "Quem somos"', tipo: 'textarea', obrigatorio: true, ajuda: 'Deixe uma linha em branco entre os parágrafos.' },
+      {
+        nome: 'quemSomosPagina',
+        rotulo: 'Texto da página "Quem somos"',
+        tipo: 'markdown',
+        ajuda: 'Opcional. Preenchido, a Home ganha o botão "Saiba mais", que abre uma página com este texto. Aceita Markdown: **negrito**, *itálico*, ## títulos, listas e [links](https://…).',
+      },
       {
         nome: 'heroImagemUrl',
         rotulo: 'Imagem de fundo do topo',

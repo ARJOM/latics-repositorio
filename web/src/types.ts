@@ -116,6 +116,8 @@ export interface ConfigSite {
   heroSubtitulo: string
   quemSomosTitulo: string
   quemSomosTexto: string
+  /** Markdown da página /quem-somos; vazio, a Home não mostra o botão "Saiba mais". */
+  quemSomosPagina?: string
   /** Imagens opcionais; vazias, a Home usa as imagens fixas do código. */
   heroImagemUrl: string
   quemSomosImagemUrl: string
