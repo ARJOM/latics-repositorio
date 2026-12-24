@@ -4,7 +4,7 @@ import { ExternalLink } from 'lucide-vue-next'
 import { registrarVisualizacao } from '@/services/estatisticas'
 import { rotuloLinkArtigo } from '@/utils/format'
 
-// Link externo do artigo (DOI ou PDF), usado no cartão e na página do artigo; conta como um acesso.
+// Link externo da publicação (DOI ou PDF), usado no cartão e na página dela; conta como um acesso.
 const props = defineProps<{ id: string; titulo: string; link: string; grande?: boolean }>()
 
 const rotulo = computed(() => rotuloLinkArtigo(props.link))

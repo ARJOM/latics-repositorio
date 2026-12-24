@@ -88,7 +88,7 @@
   &::-webkit-scrollbar { display: none; }
 }
 
-/* Corpo dos textos autorais (Markdown renderizado) */
+/* Corpo dos textos, notícias e páginas (Markdown renderizado) */
 @layer components {
   .conteudo-markdown {
     color: var(--color-foreground);

@@ -11,9 +11,8 @@ const { itens: tecnologias, carregando, erro } = useLista('tecnologias')
 
 <template>
   <PageHeader
-    eyebrow="Tecnologias"
-    title="Soluções digitais para o cuidado em saúde"
-    description="Aplicativos, sistemas e materiais interativos criados pela nossa equipe."
+    title="Repositório de tecnologias"
+    description="Produtos desenvolvidos pelo nosso grupo, reunidos e organizados para acesso."
   />
   <EstadoLista :carregando :erro :vazio="!tecnologias.length">
   <div class="mx-auto grid max-w-6xl gap-8 px-4 py-16 md:grid-cols-2">

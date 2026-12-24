@@ -44,7 +44,7 @@ export interface Membro {
 export interface Texto {
   id: string
   titulo: string
-  categoria: 'Ensaio' | 'Relato' | 'Opinião' | 'Educação em saúde'
+  categoria: 'Ensaio' | 'Relato' | 'Opinião' | 'Educação em saúde' | 'Entrevista' | 'Material educativo'
   autor: string
   data: Date
   resumo: string
@@ -76,6 +76,7 @@ export interface Artigo {
   id: string
   titulo: string
   autores: string
+  /** "Publicado em": periódico, editora do livro ou evento. */
   periodico: string
   ano: number
   link: string

@@ -29,7 +29,7 @@ watch(texto, (t) => {
       <header class="border-b border-border bg-secondary/50">
         <div class="mx-auto max-w-3xl px-4 py-14 md:py-20">
           <RouterLink to="/textos-autorais" class="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary">
-            <ArrowLeft :size="16" /> Textos autorais
+            <ArrowLeft :size="16" /> Divulgação científica
           </RouterLink>
           <span class="mt-6 block w-fit rounded-full bg-card px-3 py-1 text-xs font-semibold text-primary">{{ texto.categoria }}</span>
           <h1 class="mt-4 text-3xl leading-tight font-extrabold md:text-5xl">{{ texto.titulo }}</h1>

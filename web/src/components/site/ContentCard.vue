@@ -2,7 +2,7 @@
 import { RouterLink } from 'vue-router'
 import { ArrowUpRight, Newspaper } from 'lucide-vue-next'
 
-// Cartão das listas (Textos Autorais, Artigos, Notícias). O link do título cobre o cartão inteiro (::after);
+// Cartão das listas (Divulgação científica, Produção científica, Notícias). O link do título cobre o cartão inteiro (::after);
 // o slot "acao" fica acima dele (z-10), então pode ter um link próprio sem link dentro de link.
 defineProps<{
   to: string

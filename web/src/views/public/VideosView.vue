@@ -15,8 +15,8 @@ const aberto = ref<Video | null>(null)
 <template>
   <PageHeader
     eyebrow="Vídeos"
-    title="Assista ao nosso conteúdo"
-    description="Tutoriais das tecnologias, apresentações e registros das nossas atividades."
+    title="Divulgação científica"
+    description="Textos autorais, vídeos, entrevistas e outros materiais destinados à popularização da ciência."
   />
   <EstadoLista :carregando :erro :vazio="!videos.length">
     <div class="mx-auto grid max-w-6xl gap-6 px-4 py-16 sm:grid-cols-2 lg:grid-cols-3">

@@ -45,6 +45,8 @@ export interface Campo {
 export interface Secao {
   colecao: NomeColecao
   titulo: string
+  /** Nome dos itens no plural, quando não é o próprio título (ex.: "publicações" em Produção científica). */
+  plural?: string
   singular: string
   /** Rótulo do botão de criação, com a concordância certa ("Nova área", "Novo texto"). */
   novo: string
@@ -57,7 +59,15 @@ export interface Secao {
   paginada?: boolean
 }
 
-export const categoriasArtigo = ['Artigo original', 'Revisão', 'Relato de experiência', 'Resumo em evento', 'Capítulo de livro']
+export const categoriasArtigo = [
+  'Artigo original',
+  'Revisão',
+  'Relato de experiência',
+  'Livro',
+  'Capítulo de livro',
+  'Trabalho em evento',
+  'Resumo em evento',
+]
 
 /** Páginas públicas que um card pode abrir. */
 export const paginasSite = ['/extensao', '/tecnologias', '/textos-autorais', '/noticias', '/videos', '/artigos']
@@ -82,7 +92,8 @@ export const secoes: Record<string, Secao> = {
   },
   tecnologias: {
     colecao: 'tecnologias',
-    titulo: 'Tecnologias',
+    titulo: 'Repositório de tecnologias',
+    plural: 'tecnologias',
     singular: 'tecnologia',
     novo: 'Nova tecnologia',
     colunas: ['titulo', 'tag'],
@@ -147,7 +158,8 @@ export const secoes: Record<string, Secao> = {
   },
   textos: {
     colecao: 'textos',
-    titulo: 'Textos autorais',
+    titulo: 'Divulgação científica: textos',
+    plural: 'textos',
     singular: 'texto',
     novo: 'Novo texto',
     colunas: ['titulo', 'autor', 'data'],
@@ -155,7 +167,7 @@ export const secoes: Record<string, Secao> = {
     paginada: true,
     campos: [
       { nome: 'titulo', rotulo: 'Título', tipo: 'texto', obrigatorio: true },
-      { nome: 'categoria', rotulo: 'Categoria', tipo: 'select', opcoes: ['Educação em saúde', 'Ensaio', 'Relato', 'Opinião'], obrigatorio: true },
+      { nome: 'categoria', rotulo: 'Categoria', tipo: 'select', opcoes: ['Educação em saúde', 'Ensaio', 'Relato', 'Opinião', 'Entrevista', 'Material educativo'], obrigatorio: true },
       { nome: 'autor', rotulo: 'Autor', tipo: 'texto', obrigatorio: true },
       { nome: 'data', rotulo: 'Data', tipo: 'data', obrigatorio: true },
       { nome: 'resumo', rotulo: 'Resumo', tipo: 'textarea', obrigatorio: true },
@@ -181,7 +193,8 @@ export const secoes: Record<string, Secao> = {
   },
   videos: {
     colecao: 'videos',
-    titulo: 'Vídeos',
+    titulo: 'Divulgação científica: vídeos',
+    plural: 'vídeos',
     singular: 'vídeo',
     novo: 'Novo vídeo',
     colunas: ['titulo', 'duracao'],
@@ -241,18 +254,19 @@ export const secoes: Record<string, Secao> = {
   },
   artigos: {
     colecao: 'artigos',
-    titulo: 'Artigos acadêmicos',
-    singular: 'artigo',
-    novo: 'Novo artigo',
+    titulo: 'Produção científica',
+    plural: 'publicações',
+    singular: 'publicação',
+    novo: 'Nova publicação',
     colunas: ['titulo', 'periodico', 'ano'],
     ordenavel: false,
     campos: [
       { nome: 'titulo', rotulo: 'Título', tipo: 'texto', obrigatorio: true },
       { nome: 'autores', rotulo: 'Autores', tipo: 'texto', obrigatorio: true },
-      { nome: 'periodico', rotulo: 'Periódico', tipo: 'texto', obrigatorio: true },
+      { nome: 'periodico', rotulo: 'Publicado em', tipo: 'texto', obrigatorio: true, ajuda: 'Periódico, editora do livro ou nome do evento.' },
       { nome: 'ano', rotulo: 'Ano', tipo: 'numero', obrigatorio: true },
       { nome: 'categoria', rotulo: 'Tipo', tipo: 'select', opcoes: categoriasArtigo, ajuda: 'Opcional. Aparece como etiqueta no cartão.' },
-      { nome: 'resumo', rotulo: 'Resumo', tipo: 'textarea', ajuda: 'Opcional. O cartão mostra o começo; a página do artigo mostra tudo.' },
+      { nome: 'resumo', rotulo: 'Resumo', tipo: 'textarea', ajuda: 'Opcional. O cartão mostra o começo; a página da publicação mostra tudo.' },
       { nome: 'link', rotulo: 'Link (DOI ou PDF)', tipo: 'url', ajuda: 'Ex.: https://doi.org/10.1590/… ou o endereço do PDF.' },
     ],
   },
