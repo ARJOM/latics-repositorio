@@ -19,3 +19,24 @@ export function palavrasBusca(titulo: string): string[] {
     .filter((p) => p.length >= 3 && !ignorar.has(p))
   return [...new Set(palavras)]
 }
+
+/**
+ * Identifica um nome sem diferenciar acentos, maiúsculas e espaços repetidos; também serve na URL
+ * ("Marcelo  Costa Fernandes" → "marcelo-costa-fernandes").
+ */
+export const chaveNome = (nome: string) => normalizar(nome).trim().replace(/[\s-]+/g, '-')
+
+/** Opções de filtro a partir de nomes digitados: agrupa pela chave e exibe a grafia mais usada. */
+export function agruparNomes(nomes: string[]): { valor: string; nome: string }[] {
+  const grafias = new Map<string, Map<string, number>>()
+  for (const n of nomes) {
+    const nome = n.replace(/\s+/g, ' ').trim()
+    const chave = chaveNome(nome)
+    if (!chave) continue
+    const usos = grafias.get(chave) ?? new Map<string, number>()
+    grafias.set(chave, usos.set(nome, (usos.get(nome) ?? 0) + 1))
+  }
+  return [...grafias]
+    .map(([valor, usos]) => ({ valor, nome: [...usos].sort((a, b) => b[1] - a[1])[0]![0] }))
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+}
