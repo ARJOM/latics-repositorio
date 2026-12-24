@@ -11,9 +11,8 @@ const anos = Array.from({ length: new Date().getFullYear() - 2013 }, (_, i) => n
 
 <template>
   <ContentListPage
-    eyebrow="Textos autorais"
-    title="Manuscritos críticos e reflexivos"
-    description="Textos de educação em saúde, ensaios, relatos de experiência e textos de opinião escritos pela equipe do LATICS."
+    title="Divulgação científica"
+    description="Textos autorais, vídeos, entrevistas e outros materiais destinados à popularização da ciência."
     exemplo-busca="hipertensão"
     :anos
     :filtros

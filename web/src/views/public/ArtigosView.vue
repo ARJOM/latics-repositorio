@@ -7,8 +7,8 @@ import { paginarNoNavegador, useContentFilters } from '@/composables/useContentF
 import { listarAtivos } from '@/services/conteudo'
 import { linkExterno } from '@/utils/format'
 
-// Poucos artigos: carrega todos uma vez e busca/filtra/pagina no navegador. O filtro de ano só
-// oferece anos que têm artigos.
+// Poucas publicações: carrega todas uma vez e busca/filtra/pagina no navegador. O filtro de ano só
+// oferece anos que têm publicações.
 const anos = ref<number[]>([])
 const filtros = useContentFilters(
   paginarNoNavegador(
@@ -25,9 +25,8 @@ const filtros = useContentFilters(
 
 <template>
   <ContentListPage
-    eyebrow="Artigos acadêmicos"
     title="Produção científica"
-    description="Artigos publicados pela equipe em periódicos nacionais e internacionais."
+    description="Artigos, livros, capítulos e trabalhos publicados em eventos científicos."
     exemplo-busca="hanseníase"
     :anos
     :filtros

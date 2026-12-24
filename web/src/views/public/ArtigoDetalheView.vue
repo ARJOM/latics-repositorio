@@ -29,7 +29,7 @@ watch(artigo, (a) => {
       <header class="border-b border-border bg-secondary/50">
         <div class="mx-auto max-w-3xl px-4 py-14 md:py-20">
           <RouterLink to="/artigos" class="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary">
-            <ArrowLeft :size="16" /> Artigos acadêmicos
+            <ArrowLeft :size="16" /> Produção científica
           </RouterLink>
           <span v-if="artigo.categoria" class="mt-6 block w-fit rounded-full bg-card px-3 py-1 text-xs font-semibold text-primary">{{ artigo.categoria }}</span>
           <h1 class="mt-4 text-3xl leading-tight font-extrabold md:text-4xl">{{ artigo.titulo }}</h1>
@@ -42,7 +42,7 @@ watch(artigo, (a) => {
           </div>
           <div class="mt-8">
             <BotaoAcessarArtigo v-if="linkExterno(artigo.link)" :id="artigo.id" :titulo="artigo.titulo" :link="artigo.link" grande />
-            <p v-else class="text-sm text-muted-foreground">O link para este artigo ainda não está disponível.</p>
+            <p v-else class="text-sm text-muted-foreground">O link para esta publicação ainda não está disponível.</p>
           </div>
         </div>
       </header>

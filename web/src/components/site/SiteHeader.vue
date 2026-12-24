@@ -6,12 +6,12 @@ import Logo from './Logo.vue'
 
 const links = [
   { to: '/', label: 'Início' },
-  { to: '/textos-autorais', label: 'Textos Autorais' },
+  { to: '/textos-autorais', label: 'Divulgação científica' },
   { to: '/noticias', label: 'Notícias' },
-  { to: '/tecnologias', label: 'Tecnologias' },
+  { to: '/tecnologias', label: 'Repositório de tecnologias' },
   { to: '/videos', label: 'Vídeos' },
   { to: '/extensao', label: 'Extensão' },
-  { to: '/artigos', label: 'Artigos Acadêmicos' },
+  { to: '/artigos', label: 'Produção científica' },
 ]
 
 const open = ref(false)

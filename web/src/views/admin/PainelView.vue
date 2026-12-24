@@ -8,7 +8,7 @@ const session = useSessionStore()
 
 const atalhos = [
   ...Object.entries(configs).map(([rota, c]) => ({ to: `/admin/${rota}`, titulo: c.titulo, descricao: c.descricao })),
-  ...Object.entries(secoes).map(([rota, s]) => ({ to: `/admin/${rota}`, titulo: s.titulo, descricao: `Criar, editar e publicar ${s.titulo.toLowerCase()}.` })),
+  ...Object.entries(secoes).map(([rota, s]) => ({ to: `/admin/${rota}`, titulo: s.titulo, descricao: `Criar, editar e publicar ${s.plural ?? s.titulo.toLowerCase()}.` })),
 ]
 </script>
 

@@ -7,7 +7,7 @@ import type { ContentFilters } from '@/composables/useContentFilters'
 // Página de lista com cabeçalho, "Buscar por título", "Filtrar por ano", grade de cartões e "Carregar mais".
 // O estado vem de useContentFilters; cada item é desenhado pelo slot "card" (normalmente um ContentCard).
 defineProps<{
-  eyebrow: string
+  eyebrow?: string
   title: string
   description: string
   /** Exemplo exibido no campo de busca. */

@@ -1,4 +1,4 @@
-// Busca por título, filtro por ano e "Carregar mais" das listas públicas (Textos Autorais, Artigos…).
+// Busca por título, filtro por ano e "Carregar mais" das listas públicas (textos, publicações, notícias…).
 // Quem usa só informa como buscar uma página; o estado, a URL e a paginação ficam aqui.
 import { computed, reactive, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -77,7 +77,7 @@ export function useContentFilters<T, C>(buscar: Buscar<T, C>, nome: string): Con
 }
 
 /**
- * Para coleções pequenas (ex.: artigos): carrega tudo uma vez e busca, filtra e pagina no navegador.
+ * Para coleções pequenas (ex.: publicações): carrega tudo uma vez e busca, filtra e pagina no navegador.
  * A busca casa o começo das palavras do título, sem acento e sem diferenciar maiúsculas.
  */
 export function paginarNoNavegador<T>(

@@ -40,7 +40,7 @@ watch(tec, (t) => {
         <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-2 md:py-20">
           <div>
             <RouterLink to="/tecnologias" class="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary">
-              <ArrowLeft :size="16" /> Tecnologias
+              <ArrowLeft :size="16" /> Repositório de tecnologias
             </RouterLink>
             <span class="mt-6 block w-fit rounded-full bg-card px-3 py-1 text-xs font-semibold text-primary">{{ tec.tag }}</span>
             <h1 class="mt-4 text-4xl font-extrabold md:text-5xl">{{ tec.titulo }}</h1>
