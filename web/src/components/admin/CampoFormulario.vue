@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { ArrowLeft, ArrowRight, ImagePlus, Loader2, Plus, Trash2 } from 'lucide-vue-next'
 import type { Campo } from '@/admin/secoes'
-import { enviarImagem, listarTodos, TAMANHO_MAX_IMAGEM, type Registro } from '@/services/admin'
+import { enviarImagem, listarTodos, problemaImagem, type Registro } from '@/services/admin'
 import { mensagemErro } from '@/utils/erros'
+import CampoMarkdown from './CampoMarkdown.vue'
 import RecorteImagem from './RecorteImagem.vue'
 import { reduzirImagem } from '@/utils/imagem'
 
 const props = defineProps<{ campo: Campo; pasta: string }>()
 const model = defineModel<unknown>()
+/** Avisa o formulário enquanto há imagem sendo enviada, para ele não salvar antes do fim. */
+const emit = defineEmits<{ enviando: [valor: boolean] }>()
 
 const id = computed(() => `campo-${props.campo.nome}`)
 const base =
@@ -92,15 +95,6 @@ function recortou(arquivo: File) {
   paraRecortar.value = null
   enviar(arquivo)
 }
-/** Mensagem de erro se o arquivo não puder ser enviado (mesmas condições do storage.rules). */
-function problemaImagem(arquivo: File) {
-  if (!arquivo.type.startsWith('image/')) return `"${arquivo.name}" não é uma imagem (use JPG, PNG ou WebP).`
-  if (arquivo.size > TAMANHO_MAX_IMAGEM) {
-    const mb = (arquivo.size / 1024 / 1024).toFixed(1).replace('.', ',')
-    return `"${arquivo.name}" tem ${mb} MB; o máximo é ${TAMANHO_MAX_IMAGEM / 1024 / 1024} MB.`
-  }
-  return ''
-}
 async function enviar(arquivo: File) {
   const problema = problemaImagem(arquivo)
   if (problema) return (erroUpload.value = problema)
@@ -151,6 +145,9 @@ function moverFoto(i: number, d: -1 | 1) {
   model.value = lista
 }
 const removerFoto = (i: number) => (model.value = galeria.value.filter((_, j) => j !== i))
+
+watch([enviando, faltamEnviar], () => emit('enviando', enviando.value || faltamEnviar.value > 0))
+onBeforeUnmount(() => emit('enviando', false))
 
 // Lista de textos (ex.: coordenadores). Itens vazios são descartados ao salvar.
 const lista = computed(() => (Array.isArray(model.value) ? (model.value as string[]) : []))
@@ -213,7 +210,16 @@ const alterarIndicadores = (lista: Indicador[]) => (model.value = lista)
     <input v-else-if="campo.tipo === 'numero'" :id v-model="numero" type="number" :required="campo.obrigatorio" :class="base" />
     <input v-else-if="campo.tipo === 'data'" :id v-model="dataTexto" type="date" :required="campo.obrigatorio" :class="base" />
     <textarea v-else-if="campo.tipo === 'textarea'" :id v-model="texto" rows="4" :required="campo.obrigatorio" :class="base" />
-    <textarea v-else-if="campo.tipo === 'markdown'" :id v-model="texto" rows="14" :required="campo.obrigatorio" :class="[base, 'font-mono']" />
+    <CampoMarkdown
+      v-else-if="campo.tipo === 'markdown'"
+      :id
+      v-model="texto"
+      :pasta
+      :obrigatorio="campo.obrigatorio"
+      :largura-max="campo.larguraMax"
+      :classe="base"
+      @enviando="enviando = $event"
+    />
 
     <select v-else-if="campo.tipo === 'select'" :id v-model="texto" :required="campo.obrigatorio" :class="base">
       <option v-if="!campo.obrigatorio" value="">—</option>

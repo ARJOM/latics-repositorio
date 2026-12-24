@@ -117,6 +117,16 @@ export async function salvarConfig(nome: string, dados: Record<string, unknown>)
 /** Limite de upload; precisa bater com storage.rules. */
 export const TAMANHO_MAX_IMAGEM = 5 * 1024 * 1024
 
+/** Mensagem de erro se o arquivo não puder ser enviado (mesmas condições do storage.rules). */
+export function problemaImagem(arquivo: File) {
+  if (!arquivo.type.startsWith('image/')) return `"${arquivo.name}" não é uma imagem (use JPG, PNG ou WebP).`
+  if (arquivo.size > TAMANHO_MAX_IMAGEM) {
+    const mb = (arquivo.size / 1024 / 1024).toFixed(1).replace('.', ',')
+    return `"${arquivo.name}" tem ${mb} MB; o máximo é ${TAMANHO_MAX_IMAGEM / 1024 / 1024} MB.`
+  }
+  return ''
+}
+
 /** Envia uma imagem para imagens/{pasta}/ e devolve a URL pública. */
 export async function enviarImagem(arquivo: File, pasta: string) {
   const extensao = arquivo.name.split('.').pop()?.toLowerCase() ?? 'jpg'

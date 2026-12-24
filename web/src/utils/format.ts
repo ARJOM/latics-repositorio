@@ -1,6 +1,6 @@
 const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez']
 
-/** Texto corrido a partir de Markdown, para resumos e meta description (sem imagens, links ou marcações). */
+/** Texto corrido a partir de Markdown, para resumos e meta description (sem imagens e suas fontes, links ou marcações). */
 export function textoPlano(markdown = ''): string {
   return markdown
     .split('\n')
@@ -14,6 +14,8 @@ export function textoPlano(markdown = ''): string {
         .trim(),
     )
     .filter(Boolean)
+    // "Fonte: …" e "Legenda: …" pertencem a uma imagem, que não aparece aqui.
+    .filter((linha) => !/^\(?\s*(fonte|legenda)\s*:/i.test(linha))
     // Cada linha (parágrafo ou item de lista) vira uma frase.
     .map((linha) => (/[.!?:;…]$/.test(linha) ? linha : linha + '.'))
     .join(' ')

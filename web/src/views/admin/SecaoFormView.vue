@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { ArrowLeft } from 'lucide-vue-next'
 import CampoFormulario from '@/components/admin/CampoFormulario.vue'
@@ -17,6 +17,9 @@ const id = computed(() => (route.params.id === 'novo' ? null : (route.params.id 
 const dados = ref<Record<string, unknown>>({})
 const carregando = ref(true)
 const salvando = ref(false)
+// Campos com imagem sendo enviada: salvar antes do fim perderia a imagem.
+const enviando = reactive(new Set<string>())
+const marcarEnvio = (campo: string, ativo: boolean) => (ativo ? enviando.add(campo) : enviando.delete(campo))
 const erro = ref('')
 const naoEncontrado = ref(false)
 
@@ -60,6 +63,7 @@ const limparValor = (v: unknown) => {
 const limpar = () => Object.fromEntries(Object.entries(dados.value).map(([k, v]) => [k, limparValor(v)]))
 
 async function salvar() {
+  if (enviando.size) return
   salvando.value = true
   erro.value = ''
   try {
@@ -95,17 +99,17 @@ async function salvar() {
   </p>
 
   <form v-else class="mt-6 space-y-5 rounded-3xl border border-border bg-card p-6 shadow-soft md:p-8" @submit.prevent="salvar">
-    <CampoFormulario v-for="c in secao.campos" :key="c.nome" v-model="dados[c.nome]" :campo="c" :pasta="secao.colecao" />
+    <CampoFormulario v-for="c in secao.campos" :key="c.nome" v-model="dados[c.nome]" :campo="c" :pasta="secao.colecao" @enviando="marcarEnvio(c.nome, $event)" />
 
     <p v-if="erro" class="rounded-xl bg-destructive/10 px-4 py-2.5 text-sm text-destructive" role="alert">{{ erro }}</p>
 
     <div class="flex flex-wrap gap-3 pt-2">
       <button
         type="submit"
-        :disabled="salvando"
+        :disabled="salvando || enviando.size > 0"
         class="rounded-full bg-primary px-6 py-2.5 font-semibold text-primary-foreground shadow-lift transition hover:-translate-y-0.5 disabled:translate-y-0 disabled:opacity-60"
       >
-        {{ salvando ? 'Salvando…' : 'Salvar' }}
+        {{ salvando ? 'Salvando…' : enviando.size ? 'Enviando imagem…' : 'Salvar' }}
       </button>
       <RouterLink :to="{ path: `/admin/${chave}`, query: route.query }" class="rounded-full border border-border px-6 py-2.5 font-semibold transition hover:border-primary hover:text-primary">
         Cancelar
