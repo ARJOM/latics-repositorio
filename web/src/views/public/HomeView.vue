@@ -73,6 +73,14 @@ const t = useScroller()
       <div class="mt-6 space-y-4 text-lg leading-relaxed text-muted-foreground">
         <p v-for="(p, i) in quemSomos" :key="i">{{ p }}</p>
       </div>
+      <RouterLink
+        v-if="site.quemSomosPagina?.trim()"
+        to="/quem-somos"
+        aria-label="Saiba mais sobre o LATICS"
+        class="mt-8 inline-flex items-center gap-2 rounded-full border border-border bg-card px-7 py-3.5 font-semibold transition hover:border-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        Saiba mais <ArrowRight :size="18" />
+      </RouterLink>
     </div>
     <img :src="site.quemSomosImagemUrl || about" :alt="site.quemSomosImagemUrl ? '' : 'Ilustração de profissionais de saúde usando tecnologia'" width="1024" height="1024" loading="lazy" class="w-full rounded-3xl" />
   </section>

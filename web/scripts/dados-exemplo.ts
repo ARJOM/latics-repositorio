@@ -26,6 +26,7 @@ export const site: ConfigSite = {
   quemSomosTitulo: 'Pesquisa e tecnologia a serviço da saúde',
   quemSomosTexto:
     'O LATICS é um grupo de pesquisa voltado para a área da saúde, com desenvolvimento de tecnologias. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aliquam vitae dolor gravida erat finibus molestie. Sed ut ante at est placerat congue ac sed arcu.',
+  quemSomosPagina: `## Nossa história\n\n${lorem}\n\n## Linhas de pesquisa\n\n- Tecnologias educacionais em saúde\n- Vigilância em saúde\n\n${lorem}`,
 }
 
 export const contato: ConfigContato = {

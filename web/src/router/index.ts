@@ -29,6 +29,7 @@ const router = createRouter({
       component: PublicLayout,
       children: [
         { path: '', name: 'home', component: () => import('@/views/public/HomeView.vue'), meta: { title: 'LATICS — Grupo de Pesquisa em TIC e Saúde' } },
+        { path: 'quem-somos', name: 'quem-somos', component: () => import('@/views/public/QuemSomosView.vue'), meta: { title: 'Quem somos — LATICS' } },
         { path: 'textos-autorais/:id', name: 'texto', component: () => import('@/views/public/TextoDetalheView.vue'), meta: { title: 'Texto — LATICS' } },
         { path: 'noticias/:id', name: 'noticia', component: () => import('@/views/public/NoticiaDetalheView.vue'), meta: { title: 'Notícia — LATICS' } },
         { path: 'noticias', name: 'noticias', component: () => import('@/views/public/NoticiasView.vue'), meta: { title: 'Notícias — LATICS' } },
