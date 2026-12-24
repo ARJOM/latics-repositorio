@@ -101,11 +101,12 @@ async function main() {
   for (const d of artigos.docs) {
     if (!idValido(d.id)) continue
     const a = d.data()
+    const orientacao = Array.isArray(a.orientadores) && a.orientadores.length ? [`Orientação: ${a.orientadores.join(', ')}`] : []
     const referencia = `${a.autores}. ${a.periodico}, ${a.ano}.`
     gravar(
       `/artigos/${d.id}`,
       { titulo: `${a.titulo} — LATICS`, descricao: a.resumo || referencia, tipo: 'article' },
-      bloco(a.titulo, referencia, a.resumo ?? ''),
+      bloco(a.titulo, referencia, ...orientacao, a.resumo ?? ''),
     )
     sitemap.push({ caminho: `/artigos/${d.id}`, modificado: (a.updatedAt as Timestamp | undefined)?.toDate() })
   }

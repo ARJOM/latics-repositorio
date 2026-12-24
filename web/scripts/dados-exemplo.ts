@@ -100,10 +100,10 @@ export const videos: Video[] = [
 ]
 
 export const artigos: Artigo[] = [
-  { id: 'a1', titulo: 'Desenvolvimento e validação de infográfico interativo sobre cuidados transicionais', periodico: 'Revista Brasileira de Enfermagem', ano: 2025, autores: 'Fernandes M., et al.', link: '#' },
+  { id: 'a1', titulo: 'Desenvolvimento e validação de infográfico interativo sobre cuidados transicionais', periodico: 'Revista Brasileira de Enfermagem', ano: 2025, autores: 'Fernandes M., et al.', orientadores: ['Marcelo Fernandes'], categoria: 'Artigo original', link: '#' },
   { id: 'a2', titulo: 'Sistema digital para notificação compulsória: estudo metodológico', periodico: 'Cogitare Enfermagem', ano: 2024, autores: 'Fernandes M., et al.', link: '#' },
   { id: 'a3', titulo: 'Aplicativo educativo para o cuidado ao idoso: avaliação de usabilidade', periodico: 'Texto & Contexto Enfermagem', ano: 2024, autores: 'Equipe LATICS', link: '#' },
-  { id: 'a4', titulo: 'Hanseníase e minorias sexuais e de gênero: revisão de escopo', periodico: 'Ciência & Saúde Coletiva', ano: 2023, autores: 'Fernandes M., et al.', link: '#' },
+  { id: 'a4', titulo: 'Hanseníase e minorias sexuais e de gênero: revisão de escopo', periodico: 'Ciência & Saúde Coletiva', ano: 2023, autores: 'Fernandes M., et al.', orientadores: ['Marcelo Fernandes', 'Orientadora de Exemplo'], categoria: 'Revisão', link: '#' },
   { id: 'a5', titulo: 'Tecnologias educacionais em saúde no semiárido nordestino', periodico: 'Revista de Saúde Pública', ano: 2023, autores: 'Equipe LATICS', link: '#' },
 ]
 

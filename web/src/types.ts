@@ -76,6 +76,7 @@ export interface Artigo {
   id: string
   titulo: string
   autores: string
+  orientadores?: string[]
   /** "Publicado em": periódico, editora do livro ou evento. */
   periodico: string
   ano: number

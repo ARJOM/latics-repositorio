@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { ArrowLeft, BookOpen, CalendarDays, UsersRound } from 'lucide-vue-next'
+import { ArrowLeft, BookOpen, CalendarDays, GraduationCap, UsersRound } from 'lucide-vue-next'
 import BotaoAcessarArtigo from '@/components/site/BotaoAcessarArtigo.vue'
 import EstadoLista from '@/components/site/EstadoLista.vue'
 import NotFoundView from './NotFoundView.vue'
@@ -35,6 +35,9 @@ watch(artigo, (a) => {
           <h1 class="mt-4 text-3xl leading-tight font-extrabold md:text-4xl">{{ artigo.titulo }}</h1>
           <div class="mt-6 space-y-2 text-sm text-muted-foreground">
             <p class="flex gap-2"><UsersRound :size="16" class="mt-0.5 shrink-0" /> {{ artigo.autores }}</p>
+            <p v-if="artigo.orientadores?.length" class="flex gap-2">
+              <GraduationCap :size="16" class="mt-0.5 shrink-0" /> Orientação: {{ artigo.orientadores.join(', ') }}
+            </p>
             <p class="flex flex-wrap gap-x-5 gap-y-2">
               <span class="flex items-center gap-1.5 italic"><BookOpen :size="16" /> {{ artigo.periodico }}</span>
               <span class="flex items-center gap-1.5"><CalendarDays :size="16" /> {{ artigo.ano }}</span>

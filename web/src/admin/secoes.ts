@@ -263,6 +263,14 @@ export const secoes: Record<string, Secao> = {
     campos: [
       { nome: 'titulo', rotulo: 'Título', tipo: 'texto', obrigatorio: true },
       { nome: 'autores', rotulo: 'Autores', tipo: 'texto', obrigatorio: true },
+      {
+        nome: 'orientadores',
+        rotulo: 'Orientação',
+        tipo: 'lista',
+        placeholder: 'Nome completo',
+        sugerirEquipe: true,
+        ajuda: 'Opcional. Só o nome, sem escrever "Orientador:". Use o nome completo, de preferência o sugerido: o site filtra as publicações por ele.',
+      },
       { nome: 'periodico', rotulo: 'Publicado em', tipo: 'texto', obrigatorio: true, ajuda: 'Periódico, editora do livro ou nome do evento.' },
       { nome: 'ano', rotulo: 'Ano', tipo: 'numero', obrigatorio: true },
       { nome: 'categoria', rotulo: 'Tipo', tipo: 'select', opcoes: categoriasArtigo, ajuda: 'Opcional. Aparece como etiqueta no cartão.' },
